@@ -62,7 +62,7 @@ If the application fails only when the agent is active, disable the agent first 
 - [.NET 2.1.0](https://github.com/beacon-observability/beacon-dotnet/blob/v2.1.0/docs/config.md#internal-logs)
 - [PHP 3.1.0](https://github.com/beacon-observability/beacon-php/blob/v3.1.0/docs/standalone.md)
 
-For Java 1.5.1, Python 1.4.0, Node.js 4.1.0, PHP 3.1.0, Ruby 2.1.0 and .NET 2.1.0 Security, a missing Body `message`, `observed_at` or
+For Java 1.5.1, Python 1.5.0, Node.js 4.1.0, PHP 3.1.0, Ruby 2.1.0 and .NET 2.1.0 Security, a missing Body `message`, `observed_at` or
 `occurrence_id` is expected: read the native timestamp and LogRecord `event_id`,
 and parse Body once. Historical SIEM records need their original decoder. See the
 [Java migration guide](../security/java.md#native-log-output-and-migration) and
