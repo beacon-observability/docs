@@ -14,7 +14,7 @@ Ruby 通过可选 gem 分发，需要显式配置 Rack/SDK。Security 默认关�
 | [Java](java.md) | [1.5.1](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.1) | 完整 Java Agent | 单个 Agent JAR |
 | [Python](python.md) | [1.4.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.4.0) | 标准 GIL 的 CPython 3.11–3.14 | 现有 `beacon` 命令 |
 | [Node.js](nodejs.md) | [4.1.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.0) | Node.js 22.22.3+ 或 24.11.1+ | 现有软件包加 ESM 预加载 |
-| [.NET](dotnet.md) | 2.0.1，实验性 | CoreCLR .NET 10–11：Linux glibc x64、Windows x64、macOS ARM64 | 现有 `beacon-dotnet run` 命令 |
+| [.NET](dotnet.md) | [2.1.0](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v2.1.0)，实验性 | CoreCLR .NET 10–11：Linux glibc x64、Windows x64、macOS ARM64 | 现有 `beacon-dotnet run` 命令 |
 | [PHP](php.md) | [3.1.0](https://github.com/beacon-observability/beacon-php/releases/tag/v3.1.0)，实验性 | PHP 8.2–8.4，Linux glibc x86_64 | 现有安装器与 Agent 运行时 |
 | [Ruby](ruby.md) | [2.1.0](https://github.com/beacon-observability/beacon-ruby/releases/tag/v2.1.0) / gem 0.4.0 | Linux CRuby 3.3/3.4/4.0 CI，3.3.12 Collector 接入示例 | GitHub gem 与 Rack 中间件 |
 
@@ -25,7 +25,7 @@ Ruby 通过可选 gem 分发，需要显式配置 Rack/SDK。Security 默认关�
 安全发现表示有边界的已建模数据流观测或候选风险，并不确认应用存在漏洞。请先选择
 应用运行时对应的指南，并在扩大配置范围前验证已导出的 Logs 记录。
 
-Node.js 4.1.0、PHP 3.1.0 和 Ruby Security 0.4.0 在安全发现和运行时 SBOM 的 LogRecord 上都提供字符串属性 `language_version`。它表示应用进程中的语言运行时版本。请从 LogRecord 属性中读取该字段。
+Node.js 4.1.0、.NET 2.1.0、PHP 3.1.0 和 Ruby Security 0.4.0 在安全发现和运行时 SBOM 的 LogRecord 上都提供字符串属性 `language_version`。它表示应用进程中的语言运行时版本。请从 LogRecord 属性中读取该字段。
 
 ## 解读安全发现
 
@@ -37,4 +37,4 @@ schema v1/v2 差异；不能据此推断 PHP、.NET 或 Ruby 具有相同覆盖�
 
 ## 安全发现的导出策略 {#finding-export-policy}
 
-Java 1.5.1、Node.js 4.1.0、Python 1.4.0、Ruby 2.1.0、PHP 3.1.0 和 .NET 2.0.1 默认过滤 `no_evidence` 事件，没有收到事件不代表没有检测到风险。设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` 可恢复导出，默认值为 `false`。参见[安全发现与证据](findings.md)，了解状态含义、同请求升级与投递限制。
+Java 1.5.1、Node.js 4.1.0、Python 1.4.0、Ruby 2.1.0、PHP 3.1.0 和 .NET 2.1.0 默认过滤 `no_evidence` 事件，没有收到事件不代表没有检测到风险。设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` 可恢复导出，默认值为 `false`。参见[安全发现与证据](findings.md)，了解状态含义、同请求升级与投递限制。

@@ -15,7 +15,7 @@ explicit Rack/SDK setup. Security is disabled by default.
 | [Java](java.md) | [1.5.1](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.1) | The complete Java Agent | One Agent JAR |
 | [Python](python.md) | [1.4.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.4.0) | Standard-GIL CPython 3.11–3.14 | The existing `beacon` command |
 | [Node.js](nodejs.md) | [4.1.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.0) | Node.js 22.22.3+ or 24.11.1+ | The existing package with ESM preload |
-| [.NET](dotnet.md) | 2.0.1, experimental | CoreCLR .NET 10–11: Linux glibc x64, Windows x64, macOS ARM64 | The existing `beacon-dotnet run` command |
+| [.NET](dotnet.md) | [2.1.0](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v2.1.0), experimental | CoreCLR .NET 10–11: Linux glibc x64, Windows x64, macOS ARM64 | The existing `beacon-dotnet run` command |
 | [PHP](php.md) | [3.1.0](https://github.com/beacon-observability/beacon-php/releases/tag/v3.1.0), experimental | PHP 8.2–8.4, Linux glibc x86_64 | The existing installer and Agent runtime |
 | [Ruby](ruby.md) | [2.1.0](https://github.com/beacon-observability/beacon-ruby/releases/tag/v2.1.0) / gem 0.4.0 | Linux CRuby 3.3/3.4/4.0 CI; 3.3.12 Collector example | GitHub gem and Rack middleware |
 
@@ -29,7 +29,7 @@ are not confirmation that an application is vulnerable. Start with the guide
 for the application's runtime and validate the exported Logs records before
 rolling the configuration out broadly.
 
-Node.js 4.1.0, PHP 3.1.0, and Ruby Security 0.4.0 include
+Node.js 4.1.0, .NET 2.1.0, PHP 3.1.0, and Ruby Security 0.4.0 include
 the string attribute `language_version` on both finding and runtime SBOM
 LogRecords. Read it from the LogRecord attributes to identify the language
 runtime version of the instrumented process.
@@ -45,4 +45,4 @@ approximate correlation; see [Ruby Security](ruby.md) for its coverage.
 
 ## Finding export policy {#finding-export-policy}
 
-Java 1.5.1, Node.js 4.1.0, Python 1.4.0, Ruby 2.1.0, PHP 3.1.0, and .NET 2.0.1 filter `no_evidence` events by default, so an absent event does not mean no risk was detected. Set `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` to include them; the default is `false`. See [Findings and evidence](findings.md) for status meanings, same-request upgrades, and delivery limits.
+Java 1.5.1, Node.js 4.1.0, Python 1.4.0, Ruby 2.1.0, PHP 3.1.0, and .NET 2.1.0 filter `no_evidence` events by default, so an absent event does not mean no risk was detected. Set `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` to include them; the default is `false`. See [Findings and evidence](findings.md) for status meanings, same-request upgrades, and delivery limits.
