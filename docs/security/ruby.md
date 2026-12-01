@@ -7,8 +7,8 @@ description: Enable the GitHub-distributed Beacon Ruby Security gem and verify f
 
 # Ruby Security
 
-[Beacon Ruby v2.0.0](https://github.com/beacon-observability/beacon-ruby/releases/tag/v2.0.0)
-distributes `beacon-security-0.3.0.gem` alongside its source archive. Security is
+[Beacon Ruby v2.1.0](https://github.com/beacon-observability/beacon-ruby/releases/tag/v2.1.0)
+distributes `beacon-security-0.4.0.gem` alongside its source archive. Security is
 disabled by default and requires explicit Rack middleware and SDK setup.
 Use the [Ruby download guide](../ruby.md) to verify the five Release assets first.
 The gem is not published on RubyGems; its OTel runtime dependencies come from RubyGems.
@@ -18,7 +18,7 @@ The gem is not published on RubyGems; its OTel runtime dependencies come from Ru
 After installing the downloaded gem, use these Gemfile entries:
 
 ```ruby
-gem 'beacon-security', '= 0.3.0'
+gem 'beacon-security', '= 0.4.0'
 gem 'opentelemetry-sdk'
 gem 'opentelemetry-logs-sdk'
 gem 'opentelemetry-exporter-otlp-logs'
@@ -98,8 +98,8 @@ MySQL needs client development headers/libraries. This checks real finding and
 inventory Logs, scope/resource identity, event names and trace correlation.
 
 Security CI passes Linux CRuby 3.3/3.4/4.0; the local Collector example uses CRuby
-3.3.12. JRuby, other operating systems, DataKit and backend ingestion are outside this guide’s support scope. See the [versioned reference](https://github.com/beacon-observability/beacon-ruby/blob/v2.0.0/security/README.md)
-and [technical reference](https://github.com/beacon-observability/beacon-ruby/blob/v2.0.0/beacon/validation/security-1.1.0.md).
+3.3.12. JRuby, other operating systems, DataKit and backend ingestion are outside this guide’s support scope. See the [versioned reference](https://github.com/beacon-observability/beacon-ruby/blob/v2.1.0/security/README.md)
+and [technical reference](https://github.com/beacon-observability/beacon-ruby/blob/v2.1.0/beacon/validation/security-1.1.0.md).
 
 If no records arrive, check opt-in settings, middleware placement, client load
 order and the application's actual Logs exporter/receiver pipeline. Findings
