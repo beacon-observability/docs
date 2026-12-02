@@ -7,14 +7,14 @@ description: Enable Beacon Security in the complete Beacon Java Agent.
 
 # Java Security
 
-This guide uses Beacon Java 1.5.1. Security has been embedded in the complete
+This guide uses Beacon Java 1.5.2. Security has been embedded in the complete
 Agent JAR since 1.1.0. Keep the same `-javaagent` setup from the [Java zero-code guide](../zero-code/java.md); there
 is no separate Security JAR to install or version.
 
 ## Enable Security
 
 Before enabling Security, download the complete Agent JAR from the
-[1.5.1 Release](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.1)
+[1.5.2 Release](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.2)
 and name it `beacon-javaagent.jar`.
 
 ```bash
@@ -39,13 +39,14 @@ There is no SIEM envelope or `message` wrapper. `schema_version=2` remains at th
 Body top level; fingerprint v1, detection, sampling, and the default `no_evidence`
 filter are unchanged.
 
-| Information | 1.5.1 transmitted location |
+| Information | Transmitted location |
 | --- | --- |
 | Event time, formerly logical `observed_at` | Native `time_unix_nano`, epoch nanoseconds; omitted from Body |
 | Finding occurrence ID, formerly `occurrence_id` | LogRecord `attributes.event_id`; omitted from Body |
 | Stable finding ID | Body `finding_id` |
 | Inventory event ID | LogRecord `attributes.event_id`, deterministic per collection round and part |
 | Source | Existing Body `source` and LogRecord `attributes.source` |
+| Java runtime version (since 1.5.2) | String-valued LogRecord `attributes.language_version` on findings and inventory, for example `8` or `21` |
 
 Parse Body once for all remaining fields, including request/sink context, attack
 evidence, dependencies, process identity, and available trace/span context.
@@ -73,8 +74,8 @@ Coordinate Agent and receiver/file-decoder upgrades. Java 1.5.0 emitted SIEM
 records with evidence inside `message`; older complete v2 records included
 `observed_at` and `occurrence_id` in Body. Historical records keep their original
 decoder. For rollback, reinstall the chosen version and restore its matching
-decoder. The historical [1.5.0 SIEM reference](https://github.com/beacon-observability/beacon-java/blob/v1.5.0/extensions/security/SIEM.md) describes that format. See the [released log binding](https://github.com/beacon-observability/beacon-java/blob/v1.5.1/extensions/security/LOG-OUTPUT.md)
-and [bound-Body schema](https://github.com/beacon-observability/beacon-java/blob/v1.5.1/extensions/security/schema-log-body-v1.json).
+decoder. The historical [1.5.0 SIEM reference](https://github.com/beacon-observability/beacon-java/blob/v1.5.0/extensions/security/SIEM.md) describes that format. See the [released log binding](https://github.com/beacon-observability/beacon-java/blob/v1.5.2/extensions/security/LOG-OUTPUT.md)
+and [bound-Body schema](https://github.com/beacon-observability/beacon-java/blob/v1.5.2/extensions/security/schema-log-body-v1.json).
 
 ## Findings and analysis
 
@@ -108,10 +109,10 @@ argument risks remain possible.
 Analysis is limited to 8,192 UTF-16 code units and 64 exact taint ranges.
 Unsupported inputs, imprecise ranges, and exhausted budgets retain uncertainty.
 There is no exploit replay, network probing, JDBC metadata lookup, or filesystem
-resolution. Java 1.5.1 has no network allowlist or filesystem-root policy;
+resolution. Java 1.5.2 has no network allowlist or filesystem-root policy;
 boundary-dependent SSRF, executable-selection, and path judgments remain
 `unknown`. Normalization does not establish safety. See the
-[released analysis reference](https://github.com/beacon-observability/beacon-java/blob/v1.5.1/extensions/security/README.md#analysis-support-and-limits).
+[released analysis reference](https://github.com/beacon-observability/beacon-java/blob/v1.5.2/extensions/security/README.md#analysis-support-and-limits).
 
 ## Configuration reference
 
@@ -138,7 +139,7 @@ Java also accepts `-Dbeacon.security.export.no-evidence.enabled=true`; put the J
 
 ## Kubernetes
 
-Place the released 1.5.1 Agent JAR in the application image or a mounted volume and load it with `JAVA_TOOL_OPTIONS=-javaagent:/path/to/beacon-javaagent.jar`. Container images are published separately; deploy an image whose JAR version and digest match your chosen release. Keep local output disabled for normal workloads.
+Place the released 1.5.2 Agent JAR in the application image or a mounted volume and load it with `JAVA_TOOL_OPTIONS=-javaagent:/path/to/beacon-javaagent.jar`. Container images are published separately; deploy an image whose JAR version and digest match your chosen release. Keep local output disabled for normal workloads.
 
 Remove `BEACON_SECURITY_ENABLED` or set it to `false` to disable Security while
 leaving normal zero-code telemetry active.
