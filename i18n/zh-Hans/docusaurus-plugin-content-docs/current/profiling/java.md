@@ -7,7 +7,7 @@ description: 将 Beacon Java JFR Profile 写入本地文件或发送到 HTTP 接
 
 # Java Profile
 
-本指南使用 [Beacon Java v1.5.1](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.1)。Java Profile 是实验能力，默认关闭，需要 Java 11 或更高版本且运行时支持 JFR。应用仍使用 [Java 零代码指南](../zero-code/java.md)中的同一个 `-javaagent` 命令。
+本指南使用 [Beacon Java v1.5.2](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.2)。Java Profile 是实验能力，默认关闭，需要 Java 11 或更高版本且运行时支持 JFR。应用仍使用 [Java 零代码指南](../zero-code/java.md)中的同一个 `-javaagent` 命令。
 
 ## 通过 HTTP 上传
 

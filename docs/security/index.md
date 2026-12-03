@@ -12,7 +12,7 @@ explicit Rack/SDK setup. Security is disabled by default.
 
 | Language | Version used by this guide | Runtime scope | Deployment |
 | --- | --- | --- | --- |
-| [Java](java.md) | [1.5.1](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.1) | The complete Java Agent | One Agent JAR |
+| [Java](java.md) | [1.5.2](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.2) | The complete Java Agent | One Agent JAR |
 | [Python](python.md) | [1.5.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.0) | Standard-GIL CPython 3.11–3.14 | The existing `beacon` command |
 | [Node.js](nodejs.md) | [4.1.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.0) | Node.js 22.22.3+ or 24.11.1+ | The existing package with ESM preload |
 | [.NET](dotnet.md) | [1.1.4](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.4), experimental | CoreCLR .NET 10–11: Linux glibc x64, Windows x64, macOS ARM64 | The existing `beacon-dotnet run` command |
@@ -29,10 +29,11 @@ are not confirmation that an application is vulnerable. Start with the guide
 for the application's runtime and validate the exported Logs records before
 rolling the configuration out broadly.
 
-Python 1.5.0, Node.js 4.1.0, .NET 2.1.0, PHP 3.1.0, and Ruby Security 0.4.0 include
-the string attribute `language_version` on both finding and runtime SBOM
+Java 1.5.2, Python 1.5.0, Node.js 4.1.0, .NET 2.1.0, PHP 3.1.0, and Ruby Security 0.4.0
+include the string attribute `language_version` on both finding and runtime SBOM
 LogRecords. Read it from the LogRecord attributes to identify the language
-runtime version of the instrumented process.
+runtime version of the instrumented process. Java reports the major version,
+for example `8` or `21`.
 
 ## Interpret findings
 

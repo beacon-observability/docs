@@ -7,13 +7,13 @@ description: 在完整 Beacon Java Agent 中启用 Security。
 
 # Java Security
 
-本指南使用 Beacon Java 1.5.1；Security 自 1.1.0 起嵌入完整 Agent JAR。继续使用
+本指南使用 Beacon Java 1.5.2；Security 自 1.1.0 起嵌入完整 Agent JAR。继续使用
 [Java 零代码指南](../zero-code/java.md)中的同一个 `-javaagent` 配置；无需安装或维护
 独立的 Security JAR。
 
 ## 启用 Security
 
-启用前，先从 [1.5.1 Release](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.1)
+启用前，先从 [1.5.2 Release](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.2)
 下载完整 Agent JAR，并将其命名为 `beacon-javaagent.jar`。
 
 ```bash
@@ -37,13 +37,14 @@ Agent 通过 OpenTelemetry Logs 导出安全发现和运行时依赖清单；本
 `message` 包装。`schema_version=2` 保留在 Body 顶层；指纹 v1、检测、采样和默认
 `no_evidence` 过滤策略保持不变。
 
-| 信息 | 1.5.1 的传输位置 |
+| 信息 | 传输位置 |
 | --- | --- |
 | 事件时间，原逻辑字段 `observed_at` | 原生 `time_unix_nano`，Unix 纳秒；Body 不再重复携带 |
 | 本次 finding 的 occurrence ID，原 `occurrence_id` | LogRecord `attributes.event_id`；Body 不再重复携带 |
 | 稳定的 finding ID | Body `finding_id` |
 | 清单事件 ID | LogRecord `attributes.event_id`，按采集轮次与分片确定性生成 |
 | 来源 | 保持既有 Body `source` 和 LogRecord `attributes.source` |
+| Java 运行时版本（自 1.5.2 起） | 安全发现和清单的 LogRecord `attributes.language_version`，以字符串表示，例如 `8` 或 `21` |
 
 Body 只需解析一次，即可读取其他原有字段，包括请求与 sink、攻击证据、依赖清单、
 进程身份及可用的 Trace/Span。`event_id` 就是原逻辑 occurrence ID，不额外生成新 ID，
@@ -66,8 +67,8 @@ Body 字节限制和清单分片按最终紧凑 UTF-8 Body 计算，不再计入
 SIEM 格式；更早的完整 v2 Body 包含 `observed_at` 和 `occurrence_id`。历史记录继续使用
 原解码方式；回滚时同时恢复对应版本的 Agent 与解码器。旧格式详见
 [1.5.0 SIEM 参考](https://github.com/beacon-observability/beacon-java/blob/v1.5.0/extensions/security/SIEM.md)。参见
-[已发布的日志绑定](https://github.com/beacon-observability/beacon-java/blob/v1.5.1/extensions/security/LOG-OUTPUT.md)
-和 [Body Schema](https://github.com/beacon-observability/beacon-java/blob/v1.5.1/extensions/security/schema-log-body-v1.json)。
+[已发布的日志绑定](https://github.com/beacon-observability/beacon-java/blob/v1.5.2/extensions/security/LOG-OUTPUT.md)
+和 [Body Schema](https://github.com/beacon-observability/beacon-java/blob/v1.5.2/extensions/security/schema-log-body-v1.json)。
 
 ## 安全发现与分析
 
@@ -93,9 +94,9 @@ Shell 分析支持作为独立参数传给 `sh`、`bash`、`dash`、`ksh`、`zsh
 
 分析最多处理 8,192 个 UTF-16 代码单元和 64 个精确污点范围。不支持的输入、不精确范围及
 预算耗尽都保留不确定性。分析不会进行利用重放、网络探测、JDBC 元数据查询或文件系统
-解析。Java 1.5.1 没有网络允许列表或文件系统根目录策略；依赖边界策略的 SSRF、可执行文件
+解析。Java 1.5.2 没有网络允许列表或文件系统根目录策略；依赖边界策略的 SSRF、可执行文件
 选择及路径判断仍为 `unknown`，规范化不代表安全。参见
-[已发布的分析参考](https://github.com/beacon-observability/beacon-java/blob/v1.5.1/extensions/security/README.md#analysis-support-and-limits)。
+[已发布的分析参考](https://github.com/beacon-observability/beacon-java/blob/v1.5.2/extensions/security/README.md#analysis-support-and-limits)。
 
 ## 参数参考
 
@@ -121,7 +122,7 @@ Java 也可通过 JVM 参数 `-Dbeacon.security.export.no-evidence.enabled=true`
 
 ## Kubernetes
 
-将正式发布的 1.5.1 Agent JAR 放入应用镜像或挂载卷，并通过 `JAVA_TOOL_OPTIONS=-javaagent:/path/to/beacon-javaagent.jar` 加载。容器镜像单独发布；按所选镜像实际包含的 JAR 版本和摘要部署。普通工作负载应保持本地输出关闭。
+将正式发布的 1.5.2 Agent JAR 放入应用镜像或挂载卷，并通过 `JAVA_TOOL_OPTIONS=-javaagent:/path/to/beacon-javaagent.jar` 加载。容器镜像单独发布；按所选镜像实际包含的 JAR 版本和摘要部署。普通工作负载应保持本地输出关闭。
 
 移除 `BEACON_SECURITY_ENABLED` 或将其设为 `false` 即可关闭 Security，同时保留常规
 零代码遥测。
