@@ -6,19 +6,19 @@ description: 无需修改应用源码，通过预加载方式接入 Beacon Node.
 
 # Node.js 零代码接入
 
-Beacon Node.js 4.1.0 支持 Node.js 18.19+、20.6+、22 和 24。
+Beacon Node.js 4.1.1 支持 Node.js 18.19+、20.6+、22 和 24。
 Security 的运行时要求更严格，详见下文。
 
 ## 安装
 
 ```bash
-npm install @beacon-observability/nodejs@4.1.0
+npm install @beacon-observability/nodejs@4.1.1
 ```
 
 ## 升级
 
-安装上面的固定版本 4.1.0，保留现有预加载配置并重启应用。
-[4.1.0 发布说明](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.0)
+安装上面的固定版本 4.1.1，保留现有预加载配置并重启应用。
+[4.1.1 发布说明](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.1)
 记录了本次 Contrib 源码同步；客户软件包仍采用 auto-instrumentation 0.80.x 和
 OpenTelemetry Core 2.x 依赖范围，本次发布不将客户运行时迁移至 Core 3.x。
 

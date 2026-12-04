@@ -7,7 +7,7 @@ description: Enable Beacon Security through the Node.js ESM preload.
 
 # Node.js Security
 
-Beacon Node.js 4.1.0 includes Security in
+Beacon Node.js 4.1.1 includes Security in
 `@beacon-observability/nodejs`. Applications normally install only that
 complete package. Security requires Node.js 22.22.3+ or 24.11.1+ because it
 uses synchronous module hooks for scoped source transformation.
@@ -18,7 +18,7 @@ Use the ESM `--import` preload. The CommonJS `--require` preload still starts
 normal telemetry and profiling but cannot activate Security transformation.
 
 ```bash
-npm install @beacon-observability/nodejs@4.1.0
+npm install @beacon-observability/nodejs@4.1.1
 
 export NODE_OPTIONS="--import @beacon-observability/nodejs/register"
 export BEACON_SECURITY_ENABLED=true
@@ -38,7 +38,7 @@ transformed.
 ## Findings and analysis
 
 Per-request occurrences and request-specific attack evidence are available from
-1.3.0; schema v2 is available from 2.0.0. This page uses 4.1.0, with
+1.3.0; schema v2 is available from 2.0.0. This page uses 4.1.1, with
 LogRecord `attributes.event_id` identifying the request occurrence. Detail sampling is independent
 of occurrence export and trace sampling; empty evidence arrays may be omitted,
 and sampling alone does not mean truncation. Online bodies have no cumulative
@@ -61,11 +61,11 @@ fixed-destination path/query input are separate observations. Network allowlist
 and filesystem-root policies are not implemented, so related boundary judgments
 remain `unknown`; normalization does not establish safety. Byte strings are not
 analyzed as a known textual dialect. See the
-[version-pinned analysis reference](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.0/packages/security-nodejs/README.md).
+[version-pinned analysis reference](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.1/packages/security-nodejs/README.md).
 
 ### Exporting findings without attack evidence
 
-4.1.0 excludes `no_evidence` findings from OpenTelemetry Logs and evidence
+4.1.1 excludes `no_evidence` findings from OpenTelemetry Logs and evidence
 JSONL by default. Set `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` to restore
 their export. `unknown` and `suspected` remain eligible, and SBOM is unaffected.
 Filtering happens before queue admission and is not export loss; internal
