@@ -6,13 +6,13 @@ description: 使用独立的 Beacon OBI 可执行文件采集 Linux HTTP 服务�
 
 # OBI eBPF 自动采集
 
-Beacon OBI **0.1.0** 提供 Linux amd64 独立可执行文件，基于上游 OpenTelemetry eBPF Instrumentation 1.0.0，通过 eBPF 探针采集选定应用，无需接入应用 SDK。Beacon 版本与上游版本独立维护。
+Beacon OBI **0.1.0** 基于上游 OpenTelemetry eBPF Instrumentation 1.0.0，通过 eBPF 探针采集选定应用，无需接入应用 SDK。Beacon 版本与上游版本独立维护。
 
-已示例环境为 Ubuntu 24.04、内核 6.11、CPython 3.14.3、HTTP/1 服务端请求和本地 OTLP HTTP/protobuf 接收端。其他平台、协议、运行时、生产接收端、Kubernetes、Profiling 和 Security 不在本版本本文支持范围内。
+独立归档在 Ubuntu 24.04、内核 6.11 和 CPython 3.14.3 环境验收，覆盖 HTTP/1 服务端请求与本地 OTLP HTTP/protobuf 接收端。
 
-## 下载并校验
+## 下载并校验独立可执行文件
 
-从 [0.1.0 Release](https://github.com/beacon-observability/beacon-obi/releases/tag/v0.1.0) 下载归档与校验清单：
+从 [0.1.0 Release](https://github.com/beacon-observability/beacon-obi/releases/tag/v0.1.0) 下载 Linux amd64 归档与校验清单：
 
 ```bash
 curl -fLO https://github.com/beacon-observability/beacon-obi/releases/download/v0.1.0/beacon-obi-0.1.0-linux-amd64.tar.gz
@@ -42,6 +42,23 @@ sudo env \
 ```
 
 按实际环境替换端口、服务名和接收端地址。此命令使用上游保留的旧版环境变量配置入口。0.1.0 示例配置保持 Java 注入关闭。只选择目标应用；与其他探针同时采集同一目标前，应先检查重复数据。
+
+## 运行容器镜像
+
+[Beacon OBI 镜像](https://github.com/beacon-observability/beacon-obi/pkgs/container/beacon-obi) 对 Linux amd64 和 arm64 使用同一个版本标签。Docker 会拉取与主机架构匹配的镜像。两个架构均已通过 HTTP/1 服务端请求和本地 OTLP HTTP/protobuf 接收验收。
+
+```bash
+docker run --rm --privileged --pid=host --network=host \
+  -e OTEL_EBPF_OPEN_PORT=8080 \
+  -e OTEL_SERVICE_NAME=my-service \
+  -e OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 \
+  -e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf \
+  -e OTEL_EBPF_ENFORCE_SYS_CAPS=true \
+  -e OTEL_EBPF_JAVAAGENT_ENABLED=false \
+  ghcr.io/beacon-observability/beacon-obi:0.1.0
+```
+
+按实际环境替换端口、服务名和接收端地址。Linux 主机需要提供内核 BTF。需要固定部署产物时，使用镜像包页面记录的清单 digest。Kubernetes 部署可参考[上游 OBI Helm 指南](https://opentelemetry.io/docs/zero-code/obi/setup/kubernetes-helm/)，并在目标集群验证。
 
 ## 验证与排障
 
