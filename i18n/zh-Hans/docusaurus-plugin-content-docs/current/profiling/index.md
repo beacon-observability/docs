@@ -16,3 +16,5 @@ Profile 与 Trace、指标和日志分别配置。普通 OTLP 遥测地址并不
 | [Ruby](../ruby.md#profiling) | pprof | HTTP multipart 上传、本地文件 | 实验性 |
 
 Beacon .NET 和 PHP 当前未提供受支持的用户级 Profile 配置。
+
+采集端和接收端的通用约定见[Profiling 服务标识规范](https://github.com/beacon-observability/beacon-spec/blob/main/spec/profiling-service-identity.md)。
