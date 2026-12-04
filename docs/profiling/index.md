@@ -16,3 +16,5 @@ Profiling is configured separately from traces, metrics, and logs. A normal OTLP
 | [Ruby](../ruby.md#profiling) | pprof | HTTP multipart upload, local files | Experimental |
 
 .NET and PHP do not currently expose a supported user-level profiling setup in Beacon.
+
+For shared producer and receiver semantics, see the [Profiling service identity specification](https://github.com/beacon-observability/beacon-spec/blob/main/spec/profiling-service-identity.md).

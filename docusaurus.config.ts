@@ -73,7 +73,7 @@ const config: Config = {
         {
           title: 'Project',
           items: [
-            {label: 'Beacon', href: 'https://github.com/beacon-observability/beacon'},
+            {label: 'Specifications', href: 'https://github.com/beacon-observability/beacon-spec'},
             {label: 'OpenTelemetry', href: 'https://opentelemetry.io/'},
           ],
         },
