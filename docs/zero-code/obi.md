@@ -6,13 +6,13 @@ description: Collect Linux HTTP server traces and metrics with the standalone Be
 
 # OBI eBPF instrumentation
 
-Beacon OBI **0.1.0** provides a standalone Linux amd64 executable based on upstream OpenTelemetry eBPF Instrumentation 1.0.0. It attaches eBPF probes to a selected application without adding an application SDK. Beacon versions and upstream versions are independent.
+Beacon OBI **0.1.0** is based on upstream OpenTelemetry eBPF Instrumentation 1.0.0. It attaches eBPF probes to a selected application without adding an application SDK. Beacon versions and upstream versions are independent.
 
-The example environment is Ubuntu 24.04, kernel 6.11, CPython 3.14.3, HTTP/1 server requests, and a local OTLP HTTP/protobuf receiver. Other platforms, protocols, runtimes, production receivers, Kubernetes, Profiling, and Security are outside this release's documented support scope.
+The standalone archive was tested on Ubuntu 24.04 with kernel 6.11, CPython 3.14.3, HTTP/1 server requests, and a local OTLP HTTP/protobuf receiver.
 
-## Download and verify
+## Download and verify the standalone executable
 
-Download the archive and checksum manifest from the [0.1.0 release](https://github.com/beacon-observability/beacon-obi/releases/tag/v0.1.0):
+Download the Linux amd64 archive and checksum manifest from the [0.1.0 release](https://github.com/beacon-observability/beacon-obi/releases/tag/v0.1.0):
 
 ```bash
 curl -fLO https://github.com/beacon-observability/beacon-obi/releases/download/v0.1.0/beacon-obi-0.1.0-linux-amd64.tar.gz
@@ -42,6 +42,23 @@ sudo env \
 ```
 
 Replace the port, service name, and endpoint. This command uses the retained upstream legacy environment configuration path. Keep Java injection disabled for the accepted 0.1.0 setup. Select only the intended application and avoid running another agent over the same target until duplicate telemetry has been checked.
+
+## Run the container image
+
+The [Beacon OBI image](https://github.com/beacon-observability/beacon-obi/pkgs/container/beacon-obi) uses the same version tag for Linux amd64 and arm64. Docker pulls the platform that matches the host. On both platforms, the image was tested against HTTP/1 server requests and a local OTLP HTTP/protobuf receiver.
+
+```bash
+docker run --rm --privileged --pid=host --network=host \
+  -e OTEL_EBPF_OPEN_PORT=8080 \
+  -e OTEL_SERVICE_NAME=my-service \
+  -e OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 \
+  -e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf \
+  -e OTEL_EBPF_ENFORCE_SYS_CAPS=true \
+  -e OTEL_EBPF_JAVAAGENT_ENABLED=false \
+  ghcr.io/beacon-observability/beacon-obi:0.1.0
+```
+
+Set the port, name, and receiver for your service. The Linux host needs kernel BTF. For a reproducible deployment, use the manifest digest from the package page. For Kubernetes deployment options, refer to the [upstream OBI Helm guide](https://opentelemetry.io/docs/zero-code/obi/setup/kubernetes-helm/) and validate the target cluster.
 
 ## Verify and diagnose
 
