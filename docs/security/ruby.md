@@ -7,8 +7,8 @@ description: Enable the GitHub-distributed Beacon Ruby Security gem and verify f
 
 # Ruby Security
 
-[Beacon Ruby v2.1.0](https://github.com/beacon-observability/beacon-ruby/releases/tag/v2.1.0)
-distributes `beacon-security-0.4.0.gem` alongside its source archive. Security is
+[Beacon Ruby v1.3.1](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.1)
+distributes `beacon-security-0.4.1.gem` alongside its source archive. Security is
 disabled by default and requires explicit Rack middleware and SDK setup.
 Use the [Ruby download guide](../ruby.md) to verify the five Release assets first.
 The gem is not published on RubyGems; its OTel runtime dependencies come from RubyGems.
@@ -18,7 +18,7 @@ The gem is not published on RubyGems; its OTel runtime dependencies come from Ru
 After installing the downloaded gem, use these Gemfile entries:
 
 ```ruby
-gem 'beacon-security', '= 0.4.0'
+gem 'beacon-security', '= 0.4.1'
 gem 'opentelemetry-sdk'
 gem 'opentelemetry-logs-sdk'
 gem 'opentelemetry-exporter-otlp-logs'
@@ -63,6 +63,7 @@ Clients loaded later need an explicit `Beacon::Security::Hooks.install` call.
 | `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED` | `false` | Include `no_evidence` findings; unknown/suspected remain eligible. |
 | `BEACON_SECURITY_SBOM_ENABLED` | `true` | Collect activated gems while Security is enabled. |
 | `BEACON_SECURITY_SBOM_REFRESH_SECONDS` | `300` | Positive delay after collection; invalid/zero values use 300. |
+| `BEACON_SECURITY_SBOM_RESEND_INTERVAL_SECONDS` | `1800` | Minimum interval before resending unchanged inventory; invalid/zero values use 1800. |
 | `BEACON_SECURITY_LOCAL_OUTPUT_ENABLED` | `false` | Enable process-local diagnostics. |
 | `BEACON_SECURITY_OUTPUT` | `beacon-security-output` | Diagnostic directory. |
 | `BEACON_SECURITY_EVIDENCE_FILE` | unset | Optional findings JSONL, only when local output is enabled. |
@@ -84,8 +85,10 @@ Each request retains at most 64 sources (4096 bytes each, 65,536 bytes total),
 128 fingerprints and 1024 sink observations. Query/sink inputs over 65,536 bytes
 are not analyzed. A 1024-record queue and 65,536-byte record limit bound delivery;
 full queues drop records without replay. Runtime inventory observes at most
-10,000 activated gems, publishes unchanged lists periodically and splits large
-lists into parts that consumers must assemble before replacing inventory.
+10,000 activated gems. It publishes the first valid inventory and any changes to
+the activated gem list. It resends unchanged inventory on the next collection
+after the minimum resend interval. Consumers must assemble every part before
+replacing a large inventory.
 Linux procfs and boot-time clocks supply process timing; unsupported timing emits
 no inventory. Collector receipt is best effort, not backend acknowledgement.
 
@@ -98,8 +101,8 @@ MySQL needs client development headers/libraries. This checks real finding and
 inventory Logs, scope/resource identity, event names and trace correlation.
 
 Security CI passes Linux CRuby 3.3/3.4/4.0; the local Collector example uses CRuby
-3.3.12. JRuby, other operating systems, DataKit and backend ingestion are outside this guide’s support scope. See the [versioned reference](https://github.com/beacon-observability/beacon-ruby/blob/v2.1.0/security/README.md)
-and [technical reference](https://github.com/beacon-observability/beacon-ruby/blob/v2.1.0/beacon/validation/security-1.1.0.md).
+3.3.12. JRuby, other operating systems, DataKit and backend ingestion are outside this guide’s support scope. See the [versioned reference](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.1/security/README.md)
+and [technical reference](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.1/beacon/validation/security-log-binding.md).
 
 If no records arrive, check opt-in settings, middleware placement, client load
 order and the application's actual Logs exporter/receiver pipeline. Findings
@@ -110,13 +113,12 @@ restore the previous source/gem and application lockfile; v1.0.0 has no Security
 ## Native log output and migration
 
 This release uses output profile `beacon-security-log-body-v1`, pinned to
-Security specification `d9d76e5a41d974d294bb596e06918bb954319bf6`.
+Security specification `0037f5dbf0a71b85dc4596bf35fb0487117eea80`.
 Read event time from native OTel `time_unix_nano` and occurrence identity from
 LogRecord `attributes.event_id`. The Body is compact single-line schema-v2 JSON;
 parse it once. It omits only `observed_at` and `occurrence_id`, preserving every
 other field path, value and nesting. `source` remains in Body and attributes.
-There is no SIEM envelope or `message` wrapper. Fingerprint v1 and inventory IDs
-are unchanged. Record budgets and inventory splitting use final compact UTF-8
+There is no SIEM envelope or `message` wrapper. The `language_version` LogRecord attribute reports the Ruby runtime version for findings and inventories. Fingerprint v1 and inventory IDs are unchanged. Record budgets and inventory splitting use final compact UTF-8
 Body bytes; queued retries retain native event time and identity. Local Body-only
 diagnostics omit native time and ID and are not complete transport archives.
 
