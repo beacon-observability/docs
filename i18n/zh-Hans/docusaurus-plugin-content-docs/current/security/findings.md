@@ -18,7 +18,7 @@ PHP 或 .NET 具有相同的分析能力；.NET 已发布范围见 [.NET Securit
 | Node.js | [1.3.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v1.3.0) | [2.0.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v2.0.0) | [4.1.1](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.1) |
 | Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.0) |
 
-Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 3.1.0、Ruby 2.1.0 / Security 0.4.0
+Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 1.3.2、Ruby 2.1.0 / Security 0.4.0
 和 .NET 2.1.0 从 OTel 原生 `time_unix_nano` 读取事件时间，从 LogRecord
 `attributes.event_id` 读取请求记录标识。紧凑 v2 Body 仅省略 `observed_at` 与
 `occurrence_id`，解析一次即可读取其余字段。参见 [Java 升级说明](java.md#native-log-output-and-migration)和
@@ -123,7 +123,7 @@ Java 1.3.4、Node.js 2.0.2 和 Python 1.2.4 默认不向 OpenTelemetry Logs 和�
 ## 历史 Ruby 与 PHP SIEM 迁移
 
 [Ruby 1.3.0](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.0)
-和 [PHP 2.0.0](https://github.com/beacon-observability/beacon-php/releases/tag/v2.0.0)
+和 PHP 2.0.0
 使用 SIEM v1 信封。`message` 是完整原始 v2 证据字符串，解析后读取 `occurrence_id`、
 `finding_id`、攻击证据及清单分片。顶层 `event_id` 标识 occurrence 或确定性的清单分片，
 必填 `instance_id` 和可用的 `trace_id`、`span_id`、整数 `trace_flags` 保留进程和当前调用关联。

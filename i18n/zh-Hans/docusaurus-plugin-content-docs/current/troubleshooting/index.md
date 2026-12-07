@@ -57,8 +57,8 @@ description: 排查零代码接入后没有遥测数据的问题。
 - [Python 1.2.4](https://github.com/beacon-observability/beacon-python/blob/v1.2.4/beacon-otel/src/beacon_otel/cli.py)
 - [Node.js 4.1.1](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.1/packages/nodejs/README.md)
 - [.NET 1.1.4](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.4/docs/config.md#internal-logs)
-- [PHP 3.1.0](https://github.com/beacon-observability/beacon-php/blob/v3.1.0/docs/standalone.md)
+- [PHP 1.3.2](https://github.com/beacon-observability/beacon-php/blob/v1.3.2/docs/standalone.md)
 
-Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 3.1.0、Ruby 2.1.0 和 .NET 2.1.0 Security 的 Body 不再包含 `message`、`observed_at` 或
+Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 1.3.2、Ruby 2.1.0 和 .NET 2.1.0 Security 的 Body 不再包含 `message`、`observed_at` 或
 `occurrence_id`，这是预期行为：读取原生时间戳与 LogRecord `event_id`，并解析一次
 Body。历史 SIEM 记录仍需原解码器，参见 [Java 升级说明](../security/java.md#native-log-output-and-migration)与 [Python 升级说明](../security/python.md#原生日志输出与升级)。
