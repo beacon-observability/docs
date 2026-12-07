@@ -7,8 +7,8 @@ description: 启用通过 GitHub 分发的 Beacon Ruby Security gem，验证安�
 
 # Ruby Security
 
-[Beacon Ruby v2.1.0](https://github.com/beacon-observability/beacon-ruby/releases/tag/v2.1.0)
-在源码包之外分发 `beacon-security-0.4.0.gem`。Security 默认关闭，需要显式配置
+[Beacon Ruby v1.3.1](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.1)
+在源码包之外分发 `beacon-security-0.4.1.gem`。Security 默认关闭，需要显式配置
 Rack 中间件和 SDK。先按 [Ruby 下载指南](../ruby.md)校验五个 Release 资产。
 gem 未推送 RubyGems，运行时依赖的 OTel gem 仍来自 RubyGems。
 
@@ -17,7 +17,7 @@ gem 未推送 RubyGems，运行时依赖的 OTel gem 仍来自 RubyGems。
 安装已下载的 gem 后，在应用 Gemfile 中加入：
 
 ```ruby
-gem 'beacon-security', '= 0.4.0'
+gem 'beacon-security', '= 0.4.1'
 gem 'opentelemetry-sdk'
 gem 'opentelemetry-logs-sdk'
 gem 'opentelemetry-exporter-otlp-logs'
@@ -61,6 +61,7 @@ BEACON_SECURITY_ENABLED=true OTEL_LOGS_EXPORTER=otlp OTEL_EXPORTER_OTLP_ENDPOINT
 | `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED` | `false` | 导出 `no_evidence` findings；unknown/suspected 不受此开关影响。 |
 | `BEACON_SECURITY_SBOM_ENABLED` | `true` | Security 启用时收集已激活的 gem。 |
 | `BEACON_SECURITY_SBOM_REFRESH_SECONDS` | `300` | 每轮完成后的正整数间隔；非法或零值回退到 300。 |
+| `BEACON_SECURITY_SBOM_RESEND_INTERVAL_SECONDS` | `1800` | 未变化清单的最短重发间隔；非法或零值回退到 1800。 |
 | `BEACON_SECURITY_LOCAL_OUTPUT_ENABLED` | `false` | 启用进程本地诊断。 |
 | `BEACON_SECURITY_OUTPUT` | `beacon-security-output` | 诊断目录。 |
 | `BEACON_SECURITY_EVIDENCE_FILE` | 未设置 | 可选 findings JSONL，仅本地输出开启时生效。 |
@@ -79,7 +80,7 @@ File 和 Net::HTTP 调用进行关联。SQL 绑定参数值不参与模板匹配
 每个请求最多保留 64 个输入源，每个 4096 字节、总计 65,536 字节，以及 128 个指纹和
 1024 次敏感调用观测。超过 65,536 字节的查询或调用输入不参与分析。交付受 1024 条队列
 和每条 65,536 字节限制，队列满时丢弃且不重放。运行时清单最多观测 10,000 个已激活
-gem，周期重发未变化列表；大列表分片后，消费者必须收齐分片才能替换清单。
+gem。首次采集和已激活 gem 列表变化时发送，未变化的清单达到重发间隔后在下一轮采集时发送。大列表分片后，消费者必须收齐分片才能替换清单。
 Linux procfs 和启动时钟提供进程时间；不支持的时间源不发送清单。Collector 交付为
 尽力而为，不代表后端确认。
 
@@ -91,8 +92,8 @@ Collector 0.135.0 镜像运行 `python3 test/collector_smoke.py`。开发依赖�
 scope、资源身份、事件名及 Trace 关联。
 
 Security CI 通过 Linux CRuby 3.3/3.4/4.0，本地 Collector 接入示例使用 CRuby 3.3.12。
-JRuby、其他操作系统、DataKit 和后端入库未验证。详见[固定版本参考](https://github.com/beacon-observability/beacon-ruby/blob/v2.1.0/security/README.md)
-和[技术参考](https://github.com/beacon-observability/beacon-ruby/blob/v2.1.0/beacon/validation/security-1.1.0.md)。
+JRuby、其他操作系统、DataKit 和后端入库未验证。详见[固定版本参考](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.1/security/README.md)
+和[技术参考](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.1/beacon/validation/security-log-binding.md)。
 
 未收到记录时，检查启用配置、中间件位置、客户端加载顺序，以及应用实际的 Logs
 exporter 和接收管道。finding 需要匹配模型中的输入，没有事件不代表安全。设置
@@ -102,11 +103,12 @@ v1.0.0 不包含 Security。
 ## 原生日志输出与迁移
 
 本版本使用 `beacon-security-log-body-v1` 输出协议，固定 Security 规范提交
-`d9d76e5a41d974d294bb596e06918bb954319bf6`。
+`0037f5dbf0a71b85dc4596bf35fb0487117eea80`。
 事件时间读取 OTel 原生 `time_unix_nano`，请求记录标识读取 LogRecord
 `attributes.event_id`。Body 是紧凑单行 schema v2 JSON，只需解析一次；仅移除
 `observed_at` 和 `occurrence_id`，其他字段路径、值和嵌套保持不变。
 `source` 同时保留在 Body 和 attributes 中，不再有 SIEM 信封或 `message` 包装。
+安全发现和清单都在 LogRecord 属性 `language_version` 中上报 Ruby 运行时版本。
 Fingerprint v1 和清单 ID 算法不变。记录预算及清单拆分按最终紧凑 UTF-8 Body
 字节数计算，队列重试保留原生时间与标识。本地纯 Body 诊断文件不含原生时间和 ID，
 不能作为完整传输归档。
