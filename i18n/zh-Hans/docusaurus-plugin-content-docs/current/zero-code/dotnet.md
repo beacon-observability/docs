@@ -18,6 +18,8 @@ Beacon .NET 1.1.4 提供原生安装包和跨平台 `beacon-dotnet` 命令。以
 
 Security 的系统与架构要求见 [Security 指南](../security/dotnet.md)。
 
+在 CentOS 7.9 x86_64 上接入 .NET 8 时，请使用 [CentOS 7 维护版](#centos-7-maintenance-release)。
+
 ## 安装
 
 下载并安装 Beacon .NET：
@@ -61,6 +63,37 @@ beacon-dotnet run dotnet MyApp.dll
 如果安装过已撤回的 Beacon .NET 2.x，请先停止受影响的应用，使用原安装方式卸载旧版，再安装 1.1.4。如有需要，重新注册探针，然后重启应用并核对已安装的版本。
 
 发布资源包含 Linux glibc/musl x64 和 ARM64 归档、Windows 归档与 x64 MSI、macOS ARM64 归档（macOS 14 或更高版本）、Linux DEB/RPM 软件包和 NuGet 软件包。原生软件包尚未配置操作系统签名；需要核对产物来源时，可使用上面的验证命令。
+
+## CentOS 7 维护版 {#centos-7-maintenance-release}
+
+[Beacon .NET 1.1.2.1](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.2.1) 适用于使用 glibc 2.17 且具备可正常运行的 .NET 8 运行时的 CentOS 7.9 x86_64。[发布验收](https://github.com/beacon-observability/beacon-dotnet/actions/runs/48273823105) 使用 .NET 8.0.16，覆盖 RPM 全新安装、ZIP 解压安装，以及从 1.0.0 和 1.1.2 升级 RPM。每种场景均确认 profiler 成功附加、应用正常响应 HTTP 请求，且本地 OTLP Collector 收到 ASP.NET Core 服务端 span。
+
+下载 [CentOS 7 x86_64 RPM](https://github.com/beacon-observability/beacon-dotnet/releases/download/v1.1.2.1/beacon-dotnet-1.1.2.1-linux-x86_64-centos7.rpm) 或 [Linux glibc x64 ZIP](https://github.com/beacon-observability/beacon-dotnet/releases/download/v1.1.2.1/beacon-dotnet-auto-1.1.2.1-linux-glibc-x64.zip)，并下载 [checksums.txt](https://github.com/beacon-observability/beacon-dotnet/releases/download/v1.1.2.1/checksums.txt)。旧版在线安装脚本要求三段式版本号，请直接下载对应文件。
+
+将两个下载文件放在同一目录，安装前使用支持产物证明的新版本 GitHub CLI 进行验证。如需登录，先运行 `gh auth login`。RPM 没有原生包签名。
+
+```bash
+(
+  set -eo pipefail
+  package=beacon-dotnet-1.1.2.1-linux-x86_64-centos7.rpm
+  # 如果下载的是 ZIP，请设置 package=beacon-dotnet-auto-1.1.2.1-linux-glibc-x64.zip
+  awk -v package="$package" '$2 == package' checksums.txt | sha256sum --check -
+  for file in checksums.txt "$package"; do
+    gh attestation verify "$file" \
+      --repo beacon-observability/beacon-dotnet \
+      --signer-workflow beacon-observability/beacon-dotnet/.github/workflows/beacon-release-centos7.yml \
+      --source-ref refs/tags/v1.1.2.1 \
+      --source-digest c663891b856ddba2cfb1c44b630355f0beea1036
+  done
+)
+```
+
+两个下载文件均通过验证后，参考[启动](#启动)一节配置 OTLP 变量，将端点设为你的 Collector，并选择对应的安装方式。
+
+- **RPM。** 使用 `sudo rpm -Uvh beacon-dotnet-1.1.2.1-linux-x86_64-centos7.rpm` 安装或升级。用 `rpm -q beacon-dotnet` 检查已安装版本，再重启通过 `beacon-dotnet run` 启动的应用。回退时，用 `sudo rpm -Uvh --oldpackage <previous-rpm>` 安装此前已验证的 RPM，然后重启应用。回退到 1.0.0 会重现 CentOS 7 上已知的 profiler 加载错误。
+- **ZIP。** 使用 `unzip beacon-dotnet-auto-1.1.2.1-linux-glibc-x64.zip -d "$HOME/beacon-dotnet-1.1.2.1"` 解压到新目录。将服务环境中的 `OTEL_DOTNET_AUTO_HOME` 设为该目录的绝对路径，然后用 `"$OTEL_DOTNET_AUTO_HOME/instrument.sh" dotnet MyApp.dll` 启动应用。升级或回退时，将环境变量和启动脚本路径都指向所需版本的已验证解压目录，然后重启应用。
+
+向已接入的 ASP.NET Core 应用发送 HTTP 请求，在配置的 OTLP Collector 中确认收到该请求的服务端 span。
 
 ## 可选 Security
 
