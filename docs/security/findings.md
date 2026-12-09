@@ -20,7 +20,7 @@ Python versions; it does not imply equivalent analysis in PHP or .NET. See
 | Node.js | [1.3.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v1.3.0) | [2.0.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v2.0.0) | [4.1.1](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.1) |
 | Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.0) |
 
-Java 1.5.1, Python 1.5.0, Node.js 4.1.1, PHP 3.1.0, Ruby 2.1.0 / Security 0.4.0,
+Java 1.5.1, Python 1.5.0, Node.js 4.1.1, PHP 1.3.2, Ruby 2.1.0 / Security 0.4.0,
 and .NET 2.1.0 read event time from native OTel `time_unix_nano` and occurrence
 identity from LogRecord `attributes.event_id`. Their compact v2 Bodies omit only
 `observed_at` and `occurrence_id`; parse it once for all other fields. See the
@@ -139,7 +139,7 @@ OpenTelemetry API call guarantees durable delivery or backend acknowledgement.
 ## Historical Ruby and PHP SIEM migration
 
 [Ruby 1.3.0](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.0)
-and [PHP 2.0.0](https://github.com/beacon-observability/beacon-php/releases/tag/v2.0.0)
+and PHP 2.0.0
 emit SIEM v1 envelopes. Their complete original v2 evidence is the string in
 `message`; parse it for `occurrence_id`, `finding_id`, attack evidence and inventory
 parts. Top-level `event_id` identifies the occurrence or deterministic inventory
