@@ -74,10 +74,10 @@ Keep both downloads in the same directory and verify them before installing. Sig
 
 ```bash
 (
-  set -e
+  set -eo pipefail
   package=beacon-dotnet-1.1.2.1-linux-x86_64-centos7.rpm
   # For the ZIP, set package=beacon-dotnet-auto-1.1.2.1-linux-glibc-x64.zip
-  sha256sum --check --ignore-missing checksums.txt
+  awk -v package="$package" '$2 == package' checksums.txt | sha256sum --check -
   for file in checksums.txt "$package"; do
     gh attestation verify "$file" \
       --repo beacon-observability/beacon-dotnet \
