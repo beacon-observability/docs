@@ -18,6 +18,8 @@ This release adopts [OpenTelemetry .NET Automatic Instrumentation v1.20.0](https
 
 See the [Security guide](../security/dotnet.md) for Security OS and architecture requirements.
 
+For .NET 8 on CentOS 7.9 x86_64, use the [CentOS 7 maintenance release](#centos-7-maintenance-release).
+
 ## Install
 
 Download and install Beacon .NET:
@@ -61,6 +63,37 @@ Download the 1.1.4 package for the same system and architecture from the release
 If you installed a withdrawn Beacon .NET 2.x release, stop affected applications and uninstall it using its original installation method before installing 1.1.4. Reapply agent registration if needed, then restart the applications and check the installed version.
 
 The release includes Linux glibc/musl x64 and ARM64 archives, a Windows archive and x64 MSI, a macOS ARM64 archive (macOS 14 or later), Linux DEB/RPM packages, and NuGet packages. Native packages are not yet OS-signed; use the optional command above to check artifact provenance.
+
+## CentOS 7 maintenance release {#centos-7-maintenance-release}
+
+[Beacon .NET 1.1.2.1](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.2.1) targets CentOS 7.9 x86_64 with glibc 2.17 and a working .NET 8 runtime. The [release checks](https://github.com/beacon-observability/beacon-dotnet/actions/runs/48273823105) used .NET 8.0.16 and confirmed profiler attachment, an HTTP response, and ASP.NET Core server spans in a local OTLP Collector for a fresh RPM install, an extracted ZIP, and RPM upgrades from 1.0.0 and 1.1.2.
+
+Download the [CentOS 7 x86_64 RPM](https://github.com/beacon-observability/beacon-dotnet/releases/download/v1.1.2.1/beacon-dotnet-1.1.2.1-linux-x86_64-centos7.rpm) or the [Linux glibc x64 ZIP](https://github.com/beacon-observability/beacon-dotnet/releases/download/v1.1.2.1/beacon-dotnet-auto-1.1.2.1-linux-glibc-x64.zip), plus [checksums.txt](https://github.com/beacon-observability/beacon-dotnet/releases/download/v1.1.2.1/checksums.txt). Use these direct downloads because the legacy online installer requires a three-part version number.
+
+Keep both downloads in the same directory and verify them before installing. Sign in with `gh auth login` if needed and use a recent GitHub CLI with artifact attestation support. The RPM has no native package signature.
+
+```bash
+(
+  set -e
+  package=beacon-dotnet-1.1.2.1-linux-x86_64-centos7.rpm
+  # For the ZIP, set package=beacon-dotnet-auto-1.1.2.1-linux-glibc-x64.zip
+  sha256sum --check --ignore-missing checksums.txt
+  for file in checksums.txt "$package"; do
+    gh attestation verify "$file" \
+      --repo beacon-observability/beacon-dotnet \
+      --signer-workflow beacon-observability/beacon-dotnet/.github/workflows/beacon-release-centos7.yml \
+      --source-ref refs/tags/v1.1.2.1 \
+      --source-digest c663891b856ddba2cfb1c44b630355f0beea1036
+  done
+)
+```
+
+After both downloads pass verification, use the OTLP settings from [Run](#run) with your Collector endpoint and choose the matching installation method.
+
+- **RPM.** Install or upgrade with `sudo rpm -Uvh beacon-dotnet-1.1.2.1-linux-x86_64-centos7.rpm`. Check the installed version with `rpm -q beacon-dotnet` and restart applications launched through `beacon-dotnet run`. To roll back, install the previous verified RPM with `sudo rpm -Uvh --oldpackage <previous-rpm>` and restart. Rolling back to 1.0.0 restores its known profiler load error on CentOS 7.
+- **ZIP.** Extract to a new directory with `unzip beacon-dotnet-auto-1.1.2.1-linux-glibc-x64.zip -d "$HOME/beacon-dotnet-1.1.2.1"`. Set `OTEL_DOTNET_AUTO_HOME` to that absolute path in the service environment, then launch the application with `"$OTEL_DOTNET_AUTO_HOME/instrument.sh" dotnet MyApp.dll`. To upgrade or roll back, point both the variable and the launcher to the desired verified extraction and restart.
+
+Send an HTTP request to your instrumented ASP.NET Core application and confirm its server span reaches the configured OTLP Collector.
 
 ## Optional Security
 
