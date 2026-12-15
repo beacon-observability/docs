@@ -6,7 +6,7 @@ description: 使用 beacon-dotnet 启动未修改的 .NET 应用。
 
 # .NET 零代码接入
 
-Beacon .NET 1.1.4 提供原生安装包和跨平台 `beacon-dotnet` 命令。以下示例适用于 x64 Debian 或 Ubuntu；其他系统与架构请在[发布页面](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.4)选择对应安装包。
+Beacon .NET 1.1.5 提供原生安装包和跨平台 `beacon-dotnet` 命令。以下示例适用于 x64 Debian 或 Ubuntu；其他系统与架构请在[发布页面](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.5)选择对应安装包。
 
 该版本采用 [OpenTelemetry .NET Automatic Instrumentation v1.20.0](https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/tag/v1.20.0)。Beacon 安装包使用独立的发布版本号。
 
@@ -22,13 +22,17 @@ Security 的系统与架构要求见 [Security 指南](../security/dotnet.md)。
 
 ## 安装
 
-下载并安装 Beacon .NET：
+在新目录中下载安装包并校验摘要。
 
 ```bash
-curl -fL -o beacon-dotnet.deb \
-  https://github.com/beacon-observability/beacon-dotnet/releases/download/v1.1.4/beacon-dotnet-1.1.4-linux-amd64.deb
-sudo apt install ./beacon-dotnet.deb
-beacon-dotnet status
+(
+  set -eo pipefail
+  base=https://github.com/beacon-observability/beacon-dotnet/releases/download/v1.1.5
+  package=beacon-dotnet-1.1.5-linux-amd64.deb
+  curl -fLO "$base/$package"
+  curl -fLO "$base/checksums.txt"
+  awk -v package="$package" '$2 == package' checksums.txt | sha256sum --check -
+)
 ```
 
 <details>
@@ -37,13 +41,21 @@ beacon-dotnet status
 使用支持产物证明的新版本 GitHub CLI，在安装前执行：
 
 ```bash
-gh attestation verify beacon-dotnet.deb \
+gh attestation verify beacon-dotnet-1.1.5-linux-amd64.deb \
   --repo beacon-observability/beacon-dotnet \
   --signer-workflow beacon-observability/beacon-dotnet/.github/workflows/beacon-release.yml \
-  --source-ref refs/tags/v1.1.4
+  --source-ref refs/tags/v1.1.5 \
+  --source-digest 282b7c6990e533ff87aa5e43935c8f3f1b1e1c72
 ```
 
 </details>
+
+校验成功后再安装并检查状态。
+
+```bash
+sudo apt install ./beacon-dotnet-1.1.5-linux-amd64.deb
+beacon-dotnet status
+```
 
 ## 启动
 
@@ -58,11 +70,17 @@ beacon-dotnet run dotnet MyApp.dll
 
 ## 升级与验证
 
-从发布页下载相同系统和架构的 1.1.4 软件包，使用原包管理器安装。升级后重启已接入的应用，再检查 `beacon-dotnet version` 和 `beacon-dotnet status`。
+如果正在导出 Security 数据，升级前先[迁移接收端和配置](../security/dotnet.md#migration)。常规遥测继续使用现有 OTLP 设置。
 
-如果安装过已撤回的 Beacon .NET 2.x，请先停止受影响的应用，使用原安装方式卸载旧版，再安装 1.1.4。如有需要，重新注册探针，然后重启应用并核对已安装的版本。
+从发布页下载相同系统和架构的 1.1.5 软件包，使用原包管理器安装。升级后重启已接入的应用，再检查 `beacon-dotnet version` 和 `beacon-dotnet status`。
+
+如果安装过已撤回的 Beacon .NET 2.x，请先停止受影响的应用，使用原安装方式卸载旧版，再安装 1.1.5。如有需要，重新注册探针，然后重启应用并核对已安装的版本。
 
 发布资源包含 Linux glibc/musl x64 和 ARM64 归档、Windows 归档与 x64 MSI、macOS ARM64 归档（macOS 14 或更高版本）、Linux DEB/RPM 软件包和 NuGet 软件包。原生软件包尚未配置操作系统签名；需要核对产物来源时，可使用上面的验证命令。
+
+macOS 的[发布后安装验证](https://github.com/beacon-observability/beacon-dotnet/actions/runs/49585988275)与 Security CI 分开执行，请单独核对结果。
+
+[可选的 CentOS 7 构建](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.5/packaging/linux/centos7.md)用于在 glibc 2.17 上加载原生 profiler。单独构建的兼容 RPM 和 ZIP 未包含在 1.1.5 发布附件中。主线使用的 .NET 10/11 运行时要求 glibc 2.27 或更高版本，无法在原生 CentOS 7.9 上运行。主线 1.1.5 不面向 .NET 8 或 9。
 
 ## CentOS 7 维护版 {#centos-7-maintenance-release}
 
@@ -97,7 +115,7 @@ beacon-dotnet run dotnet MyApp.dll
 
 ## 可选 Security
 
-1.1.4 包含默认关闭的实验性 [Security 和运行时程序集清单](../security/dotnet.md)。请单独启用并验证 OTLP Logs 接收结果；其运行时支持范围小于可下载平台集合。
+1.1.5 包含默认关闭的实验性 [Security 和运行时程序集清单](../security/dotnet.md)。请配置独立的 Security Wire v1 接收端并验证两类信号；其运行时支持范围小于可下载平台集合。
 
 ## 调试与诊断
 

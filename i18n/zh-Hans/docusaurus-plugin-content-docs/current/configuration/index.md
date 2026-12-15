@@ -37,9 +37,11 @@ export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
 
 [Node.js 4.1.2](../security/nodejs.md#migration) 使用独立的 Security 模式、端点和 `BEACON_SECURITY_EXPORTER_HEADERS`。OTLP Logs 配置不再用于发送安全发现和清单。
 
+[.NET 1.1.5](../security/dotnet.md#migration) 需要自动 SDK 初始化和独立的 Security 导出配置。请单独配置认证和 TLS。Security 不继承 OTLP 端点和凭据。
+
 ## Security Logs
 
-[.NET Security](../security/dotnet.md) 复用现有 OpenTelemetry Logs Provider、资源标识和 OTLP 配置。接收端需配置 Logs 管道，并设置 `OTEL_LOGS_EXPORTER=otlp`。Logs 专用的端点、协议和请求头设置会覆盖对应通用设置。Security 参数通过环境变量配置；.NET Security 不增加 YAML 或 App.config 绑定。
+.NET 1.1.4 通过 OpenTelemetry Logs 管道导出 Security 数据。
 
 Java 1.5.1 Security 沿用同一套 Logs 导出管道；事件时间和 occurrence ID 从原生元数据
 读取，参见 [Java 日志迁移](../security/java.md#native-log-output-and-migration)。
