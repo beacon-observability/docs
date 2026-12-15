@@ -18,6 +18,8 @@ PHP 或 .NET 具有相同的分析能力；.NET 已发布范围见 [.NET Securit
 | Node.js | [1.3.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v1.3.0) | [2.0.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v2.0.0) | [4.1.1](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.1) |
 | Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.0) |
 
+[C++ 0.1.1](cpp.md) 通过 Security Wire v1 发送应用提供的观测。未提供评估时状态为 `unknown`，原因为 `analysis_unavailable`。
+
 [Ruby Security 0.4.2](ruby.md#migration) 使用 Security Wire v1 protobuf 发送安全发现和 SBOM 快照。下文的 LogRecord 解码步骤适用于旧版 Ruby。
 
 Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 3.1.0、Ruby 1.3.1 / Security 0.4.1

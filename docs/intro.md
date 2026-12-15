@@ -52,14 +52,14 @@ These versions apply to the Beacon releases in the language guides. See those gu
 | [PHP](zero-code/php.md) | Zero-code | Installer: `beacon-setup.php` | No supported setup | [Experimental, opt in](security/php.md) | [Releases](https://github.com/beacon-observability/beacon-php/releases) |
 | [Ruby](ruby.md) | SDK (source integration) | Source integration: Net::HTTP tracing | [Experimental profiling](ruby.md#profiling) | [Opt-in gem](security/ruby.md) | [Releases](https://github.com/beacon-observability/beacon-ruby/releases) |
 | [Rust / Fastrace](fastrace.md) | SDK | Tracing SDK: explicit instrumentation | Not provided | Not provided | [Releases](https://github.com/beacon-observability/fastrace/releases) |
-| [C++](cpp.md) | SDK | Source SDK: explicit instrumentation | Not provided | Not provided | [Releases](https://github.com/beacon-observability/beacon-cpp/releases) |
+| [C++](cpp.md) | SDK | Source SDK: explicit instrumentation | Not provided | [Optional library](security/cpp.md) | [Releases](https://github.com/beacon-observability/beacon-cpp/releases) |
 | [OBI (eBPF)](zero-code/obi.md) | Zero-code | Standalone eBPF process | Outside documented support scope | Outside documented support scope | [Releases](https://github.com/beacon-observability/beacon-obi/releases) |
 | [Browser / Rumable](rumable.md) | Zero-code | Web SDK injection: Nginx / IIS | Not provided | Not provided | [Releases](https://github.com/beacon-observability/rumable/releases) |
 
-Each project is versioned and released independently. Follow the release links for available versions and download assets, and the language guides for runtime requirements. Profiling and Security in this table refer to server-side agent features; Rumable provides browser RUM.
+Each project is versioned and released independently. Follow the release links for available versions and download assets, and the language guides for runtime requirements. Profiling and Security in this table refer to server-side features; Rumable provides browser RUM.
 
 Ruby currently provides a source release with Net::HTTP tracing. Release v1.3.2 distributes Security 0.4.2 (opt-in Security Wire v1) and experimental profiling 0.1.2 gems on GitHub. Tracing and Security require explicit SDK setup; profiling has a separate preload; see the [Ruby guide](ruby.md) for the example environment and limitations. Fastrace requires application code instrumentation and reporter initialization.
 
-Security is disabled by default. See the [Security guides](security/index.md) for the released Java, Python, Node.js, .NET, PHP, and Ruby activation and runtime scope.
+Security is disabled by default. See the [Security guides](security/index.md) for the released Java, Python, Node.js, .NET, PHP, Ruby, and C++ activation and runtime scope.
 
 Java 1.5.1, Python 1.2.4, and Node.js 4.1.1 suppress findings without exploitation evidence by default and provide a switch to include them. See the [Security export policy](security/index.md#finding-export-policy).
