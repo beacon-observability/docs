@@ -38,6 +38,7 @@ description: 排查零代码接入后没有遥测数据的问题。
 
 - 确认 `BEACON_SECURITY_ENABLED=true`。使用 Logs 的版本还需检查 OTLP Logs 导出器。
 - [Ruby Security 0.4.2](../security/ruby.md) 需检查 Security Wire v1 接收端、模式和地址。`none` 模式关闭远程导出。通过 `security.stats.snapshot` 和后端 ID 分别验证安全发现和 SBOM。
+- [C++](../security/cpp.md) 请检查构建选项、显式 `Report` 调用和 `Inspect()` 计数。远程模式默认为 `none`。C++ 不写入诊断载荷文件。
 - Python 需要通过 `BEACON_SECURITY_PYTHON_INCLUDE` 设置应用模块前缀。Node.js
   需要通过 `BEACON_SECURITY_NODE_INCLUDE` 设置应用源码根目录，并使用 ESM
   `--import` 预加载。

@@ -33,6 +33,8 @@ Do not put credentials directly in process arguments or committed files. Inject 
 
 [Ruby Security 0.4.2](../security/ruby.md) ignores OTLP Logs settings. Set `BEACON_SECURITY_ENABLED=true`, choose `http` or `grpc` for `BEACON_SECURITY_EXPORTER_MODE` (default `none`) and set `BEACON_SECURITY_EXPORTER_ENDPOINT` to a compatible receiver.
 
+[C++ 0.1.1](../security/cpp.md) uses the same transport variables. Build with `BEACON_SECURITY=ON` and link `beacon::security`. gRPC also needs `BEACON_SECURITY_GRPC=ON` and HTTP/2 support in libcurl.
+
 ## Security Logs
 
 [.NET Security](../security/dotnet.md) reuses the existing OpenTelemetry Logs provider, resource identity and OTLP configuration. Configure a Logs pipeline at the receiver and use `OTEL_LOGS_EXPORTER=otlp`. Logs-specific endpoint, protocol and header settings override their shared equivalents. Security settings are environment variables; the .NET Security integration does not add YAML or App.config bindings.

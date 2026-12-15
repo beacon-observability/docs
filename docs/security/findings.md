@@ -20,6 +20,8 @@ Python versions; it does not imply equivalent analysis in PHP or .NET. See
 | Node.js | [1.3.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v1.3.0) | [2.0.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v2.0.0) | [4.1.1](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.1) |
 | Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.0) |
 
+[C++ 0.1.1](cpp.md) sends application-supplied observations over Security Wire v1. Without an assessment the status is `unknown` with reason `analysis_unavailable`.
+
 [Ruby Security 0.4.2](ruby.md#migration) sends findings and SBOM snapshots over Security Wire v1 protobuf. The LogRecord decoding instructions below apply to earlier Ruby releases.
 
 Java 1.5.1, Python 1.5.0, Node.js 4.1.1, PHP 3.1.0, Ruby 1.3.1 / Security 0.4.1,

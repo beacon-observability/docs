@@ -38,6 +38,7 @@ Agent diagnostic logging is configured separately from telemetry log export cont
 
 - Confirm `BEACON_SECURITY_ENABLED=true`. For Logs-based releases, check the OTLP Logs exporter.
 - For [Ruby Security 0.4.2](../security/ruby.md), check the Security Wire v1 receiver, mode and endpoint. Mode `none` disables remote export. Verify findings and SBOM separately using `security.stats.snapshot` and backend IDs.
+- For [C++](../security/cpp.md), check build flags, the explicit `Report` call and `Inspect()` counters. Remote mode defaults to `none`. C++ writes no diagnostic payload files.
 - Python needs `BEACON_SECURITY_PYTHON_INCLUDE` with application module
   prefixes. Node.js needs `BEACON_SECURITY_NODE_INCLUDE` with application
   source roots and must use the ESM `--import` preload.
