@@ -36,7 +36,8 @@ description: 排查零代码接入后没有遥测数据的问题。
 
 ## 没有 Security 数据
 
-- 确认应用进程环境中设置了 `BEACON_SECURITY_ENABLED=true` 和 OTLP Logs 导出器。
+- 确认 `BEACON_SECURITY_ENABLED=true`。使用 Logs 的版本还需检查 OTLP Logs 导出器。
+- [Ruby Security 0.4.2](../security/ruby.md) 需检查 Security Wire v1 接收端、模式和地址。`none` 模式关闭远程导出。通过 `security.stats.snapshot` 和后端 ID 分别验证安全发现和 SBOM。
 - Python 需要通过 `BEACON_SECURITY_PYTHON_INCLUDE` 设置应用模块前缀。Node.js
   需要通过 `BEACON_SECURITY_NODE_INCLUDE` 设置应用源码根目录，并使用 ESM
   `--import` 预加载。
@@ -47,7 +48,7 @@ description: 排查零代码接入后没有遥测数据的问题。
   仅启动应用不会产生安全发现。
 - Java 1.5.1、Python 1.2.4、Node.js 4.1.1 默认不导出 `attack_evidence.status=no_evidence` 的安全发现，这不表示采集失败。按需设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true`；参阅[导出策略](../security/index.md#finding-export-policy)。
 - 除非设置 `BEACON_SECURITY_LOCAL_OUTPUT_ENABLED=true`，否则本地诊断文件始终关闭。
-  没有本地文件并不代表 OTLP Logs 导出失败。
+  没有本地文件并不代表远程导出失败。
 
 如果应用只在探针启用时失败，应先停用探针恢复服务，并保留探针调试日志、运行时版本、移除敏感信息后的命令行，以及最小可复现请求。
 
@@ -59,6 +60,6 @@ description: 排查零代码接入后没有遥测数据的问题。
 - [.NET 1.1.4](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.4/docs/config.md#internal-logs)
 - [PHP 3.1.0](https://github.com/beacon-observability/beacon-php/blob/v3.1.0/docs/standalone.md)
 
-Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 3.1.0、Ruby 2.1.0 和 .NET 2.1.0 Security 的 Body 不再包含 `message`、`observed_at` 或
+Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 3.1.0、Ruby 1.3.1 和 .NET 2.1.0 Security 的 Body 不再包含 `message`、`observed_at` 或
 `occurrence_id`，这是预期行为：读取原生时间戳与 LogRecord `event_id`，并解析一次
 Body。历史 SIEM 记录仍需原解码器，参见 [Java 升级说明](../security/java.md#native-log-output-and-migration)与 [Python 升级说明](../security/python.md#原生日志输出与升级)。
