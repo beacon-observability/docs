@@ -17,16 +17,19 @@ explicit Rack/SDK setup. Security is disabled by default.
 | [Node.js](nodejs.md) | [4.1.1](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.1) | Node.js 22.22.3+ or 24.11.1+ | The existing package with ESM preload |
 | [.NET](dotnet.md) | [1.1.4](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.4), experimental | CoreCLR .NET 10–11: Linux glibc x64, Windows x64, macOS ARM64 | The existing `beacon-dotnet run` command |
 | [PHP](php.md) | [3.1.0](https://github.com/beacon-observability/beacon-php/releases/tag/v3.1.0), experimental | PHP 8.2–8.4, Linux glibc x86_64 | The existing installer and Agent runtime |
-| [Ruby](ruby.md) | [1.3.1](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.1) / gem 0.4.1 | Linux CRuby 3.3/3.4/4.0 CI; 3.3.12 Collector example | GitHub gem and Rack middleware |
+| [Ruby](ruby.md) | [1.3.2](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.2) / gem 0.4.2 | Linux CRuby 3.3/3.4/4.0 | GitHub gem and Rack middleware |
 
-When enabled, Security sends findings and runtime software inventory through
-the application's OpenTelemetry Logs pipeline. Runtime SBOM collection is on
+[Ruby Security 0.4.2](ruby.md#migration) requires a Security Wire v1 receiver for remote export.
+Choose HTTP or gRPC explicitly. The default mode is `none`.
+Ruby Security 0.4.1 and the other language versions above use OpenTelemetry Logs.
+
+Runtime SBOM collection is on
 by default within the enabled Security lifecycle. Process-local diagnostic
 files remain off unless explicitly enabled.
 
 Findings describe bounded modeled-flow observations or candidate risks. They
 are not confirmation that an application is vulnerable. Start with the guide
-for the application's runtime and validate the exported Logs records before
+for the application's runtime and validate the findings and inventory at the receiver before
 rolling the configuration out broadly.
 
 Java 1.5.2, Python 1.5.0, Node.js 4.1.1, .NET 2.1.0, PHP 3.1.0, and Ruby Security 0.4.1
@@ -41,11 +44,11 @@ See [Findings and evidence](findings.md) for code risk, request attack evidence,
 unassessed outcomes, per-request counts, trace correlation, and evidence sampling.
 It lists minimum Java, Node.js, and Python versions and schema v1/v2 differences;
 these do not imply PHP, .NET or Ruby parity. See [.NET Security](dotnet.md) for
-its released scope. Ruby v2 findings always retain unknown attack evidence and
+its released scope. Ruby findings always retain unknown attack evidence and
 approximate correlation; see [Ruby Security](ruby.md) for its coverage.
 
 ## Finding export policy {#finding-export-policy}
 
-Java 1.5.1, Node.js 4.1.1, Python 1.5.0, Ruby 1.3.1, PHP 3.1.0, and .NET 2.1.0 filter `no_evidence` events by default, so an absent event does not mean no risk was detected. Set `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` to include them; the default is `false`. See [Findings and evidence](findings.md) for status meanings, same-request upgrades, and delivery limits.
+Java 1.5.1, Node.js 4.1.1, Python 1.5.0, Ruby 1.3.2, PHP 3.1.0, and .NET 2.1.0 filter `no_evidence` events by default, so an absent event does not mean no risk was detected. Set `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` to include them; the default is `false`. See [Findings and evidence](findings.md) for status meanings, same-request upgrades, and delivery limits.
 
 For the shared event contract, schemas, and conformance vectors, see the [Beacon Security specification](https://github.com/beacon-observability/beacon-spec/blob/main/SECURITY-SPEC.md).

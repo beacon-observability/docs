@@ -29,6 +29,10 @@ export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
 Do not put credentials directly in process arguments or committed files. Inject headers from the deployment platform's secret store.
 
 
+## Security Wire v1
+
+[Ruby Security 0.4.2](../security/ruby.md) ignores OTLP Logs settings. Set `BEACON_SECURITY_ENABLED=true`, choose `http` or `grpc` for `BEACON_SECURITY_EXPORTER_MODE` (default `none`) and set `BEACON_SECURITY_EXPORTER_ENDPOINT` to a compatible receiver.
+
 ## Security Logs
 
 [.NET Security](../security/dotnet.md) reuses the existing OpenTelemetry Logs provider, resource identity and OTLP configuration. Configure a Logs pipeline at the receiver and use `OTEL_LOGS_EXPORTER=otlp`. Logs-specific endpoint, protocol and header settings override their shared equivalents. Security settings are environment variables; the .NET Security integration does not add YAML or App.config bindings.
