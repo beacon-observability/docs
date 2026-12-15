@@ -27,7 +27,7 @@ export OTEL_PROFILING_MEMORY_ENABLED=true
 默认上传周期为 60 秒。`OTEL_PROFILING_EXPORT_INTERVAL` 可以按秒调整周期，`OTEL_PROFILING_PPROF_HEADERS` 用于设置以逗号分隔的 `名称:值` HTTP Header。
 
 
-本指南对应 [Beacon Node.js 4.1.1](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.1)。导出格式仍是 multipart/pprof，原生采样器与编码不变。旧的 `OTEL_PROFILING_PPROF_UPLOAD_URL` 继续有效；同时设置时，它优先于 `OTEL_PROFILING_ENDPOINT`。`OTEL_PROFILING_EXPORTER=none` 可关闭 Profiling；`otlp` 尚不支持，也不是 HTTP multipart 的别名。
+本指南对应 [Beacon Node.js 4.1.2](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.2)。导出格式仍是 multipart/pprof，原生采样器与编码不变。旧的 `OTEL_PROFILING_PPROF_UPLOAD_URL` 继续有效；同时设置时，它优先于 `OTEL_PROFILING_ENDPOINT`。`OTEL_PROFILING_EXPORTER=none` 可关闭 Profiling；`otlp` 尚不支持，也不是 HTTP multipart 的别名。
 
 ## 参数参考
 
@@ -43,4 +43,6 @@ export OTEL_PROFILING_MEMORY_ENABLED=true
 | `OTEL_PROFILING_MEMORY_ENABLED` | 布尔值 | `false` | 在默认 wall-time Profile 之外增加 heap Profile。 |
 | `OTEL_PROFILING_PPROF_HEADERS` | 逗号分隔的 `名称=值` 或 `名称:值` | 空 | 附加 HTTP 请求头。 |
 
-导出器还会把 `OTEL_SERVICE_NAME`，以及 `OTEL_RESOURCE_ATTRIBUTES` 中的 `service.version`、`deployment.environment.name`（或 `deployment.environment`）和 `host.name` 作为 Profile 元数据。
+## 升级 Profile 消费端
+
+从 4.1.2 开始，读取 `event.json.tags_profiler` 时，将 `service`、`env` 和 `version` 分别改为 `service.name`、`deployment.environment.name` 和 `service.version`。缺失的身份字段会省略。设置 `OTEL_SERVICE_NAME`，并将 `OTEL_RESOURCE_ATTRIBUTES` 中的 `deployment.environment` 改为 `deployment.environment.name`。启用 [Security](../security/nodejs.md) 时保留 ESM `--import` 预加载。

@@ -44,6 +44,7 @@ const sidebars: SidebarsConfig = {
         'security/dotnet',
         'security/php',
         'security/ruby',
+        'security/cpp',
         'security/findings',
       ],
     },

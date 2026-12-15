@@ -38,6 +38,8 @@ description: 排查零代码接入后没有遥测数据的问题。
 
 - 确认 `BEACON_SECURITY_ENABLED=true`。使用 Logs 的版本还需检查 OTLP Logs 导出器。
 - [Ruby Security 0.4.2](../security/ruby.md) 需检查 Security Wire v1 接收端、模式和地址。`none` 模式关闭远程导出。通过 `security.stats.snapshot` 和后端 ID 分别验证安全发现和 SBOM。
+- [C++](../security/cpp.md) 请检查构建选项、显式 `Report` 调用和 `Inspect()` 计数。远程模式默认为 `none`。C++ 不写入诊断载荷文件。
+- [Node.js 4.1.2](../security/nodejs.md#migration) 需检查独立的导出模式、接收端和请求头。开启 Logs 导出器不能覆盖 `none` 模式。
 - Python 需要通过 `BEACON_SECURITY_PYTHON_INCLUDE` 设置应用模块前缀。Node.js
   需要通过 `BEACON_SECURITY_NODE_INCLUDE` 设置应用源码根目录，并使用 ESM
   `--import` 预加载。
@@ -46,7 +48,7 @@ description: 排查零代码接入后没有遥测数据的问题。
   字符串拼接到达已建模的 sink 才会产生安全发现，并需核对运行时支持范围。
 - 运行时 SBOM 可能先于安全发现产生。请生成一条经过已建模 source 和 sink 的实际请求；
   仅启动应用不会产生安全发现。
-- Java 1.5.1、Python 1.2.4、Node.js 4.1.1 默认不导出 `attack_evidence.status=no_evidence` 的安全发现，这不表示采集失败。按需设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true`；参阅[导出策略](../security/index.md#finding-export-policy)。
+- Java 1.5.1、Python 1.2.4、Node.js 4.1.2 默认不导出 `attack_evidence.status=no_evidence` 的安全发现，这不表示采集失败。按需设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true`；参阅[导出策略](../security/index.md#finding-export-policy)。
 - 除非设置 `BEACON_SECURITY_LOCAL_OUTPUT_ENABLED=true`，否则本地诊断文件始终关闭。
   没有本地文件并不代表远程导出失败。
 
@@ -56,7 +58,7 @@ description: 排查零代码接入后没有遥测数据的问题。
 
 - [Java 1.5.1](https://github.com/beacon-observability/beacon-java/blob/v1.5.1/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/EarlyInitAgentConfig.java)
 - [Python 1.2.4](https://github.com/beacon-observability/beacon-python/blob/v1.2.4/beacon-otel/src/beacon_otel/cli.py)
-- [Node.js 4.1.1](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.1/packages/nodejs/README.md)
+- [Node.js 4.1.2](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.2/packages/nodejs/README.md)
 - [.NET 1.1.4](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.4/docs/config.md#internal-logs)
 - [PHP 3.1.0](https://github.com/beacon-observability/beacon-php/blob/v3.1.0/docs/standalone.md)
 

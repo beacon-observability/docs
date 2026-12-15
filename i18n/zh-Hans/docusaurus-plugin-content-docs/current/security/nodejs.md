@@ -7,7 +7,7 @@ description: 通过 Node.js ESM 预加载启用 Beacon Security。
 
 # Node.js Security
 
-Beacon Node.js 4.1.1 已在 `@beacon-observability/nodejs` 中包含 Security。应用通常只需
+Beacon Node.js 4.1.2 已在 `@beacon-observability/nodejs` 中包含 Security。应用通常只需
 安装这个完整软件包。Security 使用同步模块 Hook 进行限定范围的源码转换，因此要求
 Node.js 22.22.3+ 或 24.11.1+。
 
@@ -16,17 +16,18 @@ Node.js 22.22.3+ 或 24.11.1+。
 必须使用 ESM `--import` 预加载。CommonJS `--require` 预加载仍可启动常规遥测与
 Profile，但不能启用 Security 源码转换。
 
+将示例地址替换为 Security Wire v1 接收端。通用 OTLP Logs 端点无法接收这些请求。
+
 ```bash
-npm install @beacon-observability/nodejs@4.1.1
+npm install --save-exact @beacon-observability/nodejs@4.1.2
 
 export NODE_OPTIONS="--import @beacon-observability/nodejs/register"
 export BEACON_SECURITY_ENABLED=true
 export BEACON_SECURITY_NODE_INCLUDE=/srv/app
 export OTEL_SERVICE_NAME=orders
 export OTEL_RESOURCE_ATTRIBUTES=service.namespace=shop
-export OTEL_LOGS_EXPORTER=otlp
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+export BEACON_SECURITY_EXPORTER_MODE=http
+export BEACON_SECURITY_EXPORTER_ENDPOINT=http://127.0.0.1:4318
 node /srv/app/server.mjs
 ```
 
@@ -36,7 +37,7 @@ node /srv/app/server.mjs
 ## 安全发现与分析
 
 逐请求记录与请求级攻击证据自 1.3.0 起提供，schema v2 自 2.0.0 起提供。
-本页使用 4.1.1，以 LogRecord `attributes.event_id` 标识请求记录。详细证据采样独立于请求记录导出和
+本页使用 4.1.2，以 Security Wire v1 的 `event_id` 标识请求记录。详细证据采样独立于请求记录导出和
 Trace 采样；空证据数组可以省略，采样本身不表示截断。在线载荷没有累计发生次数，
 消费端应对已收到的 occurrence 去重后聚合。参见[安全发现与证据](findings.md)，了解
 `unknown`、`no_evidence`、`suspected`、证据升级及投递限制；任何状态都不保证利用成功。
@@ -51,11 +52,11 @@ Shell 分析支持简单 POSIX `sh`、`bash`、`dash`、`ksh`、`zsh` 命令、�
 分隔符；展开、重定向、复合语法和其他 Shell 保持 `unknown`。普通 argv 与固定目标的
 路径/查询输入是独立的观测。未实现网络允许列表或文件系统根目录策略，相关边界判断
 仍为 `unknown`；规范化不代表安全。字节串不按已知文本方言分析。
-详见[固定版本的分析参考](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.1/packages/security-nodejs/README.md)。
+详见[固定版本的分析参考](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.2/packages/security-nodejs/README.md)。
 
 ### 无攻击证据发现的导出
 
-4.1.1 默认不向 OpenTelemetry Logs 和证据 JSONL 导出 `no_evidence` 发现。
+4.1.2 默认不向远程接收端和证据 JSONL 导出 `no_evidence` 发现。
 设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` 可恢复导出。`unknown`、
 `suspected` 仍可导出，SBOM 不受影响。过滤发生在入队前，不算导出丢失；内部检测、
 同请求去重和证据升级仍会执行。本地发现快照和 Span 摘要可保留未导出的观测。
@@ -66,6 +67,9 @@ Shell 分析支持简单 POSIX `sh`、`bash`、`dash`、`ksh`、`zsh` 命令、�
 | 环境变量 | 默认值 | 用途 |
 | --- | --- | --- |
 | `BEACON_SECURITY_ENABLED` | `false` | 启用 Security 生命周期和运行时 SBOM。 |
+| `BEACON_SECURITY_EXPORTER_MODE` | `none` | 选择 `http` 或 `grpc` 开启远程导出。 |
+| `BEACON_SECURITY_EXPORTER_ENDPOINT` | 未设置 | HTTP 基础 URL 或 gRPC 服务地址。 |
+| `BEACON_SECURITY_EXPORTER_HEADERS` | 未设置 | 逗号分隔的 `name=value`，值使用百分号编码。 |
 | `BEACON_SECURITY_NODE_INCLUDE` | 空 | 选择参与安全发现采集的应用源码根目录。 |
 | `BEACON_SECURITY_NODE_EXCLUDE` | 空 | 排除源码根目录，优先级高于 include。 |
 | `BEACON_SECURITY_FINDINGS_SAMPLE_SECONDS` | `300` | 每个发现的完整证据采样间隔（秒）。 |
@@ -75,31 +79,14 @@ Shell 分析支持简单 POSIX `sh`、`bash`、`dash`、`ksh`、`zsh` 命令、�
 | `BEACON_SECURITY_LOCAL_OUTPUT_ENABLED` | `false` | 启用进程本地诊断文件。 |
 | `BEACON_SECURITY_OUTPUT` | `./beacon-security-output/<instance-id>` | 设置诊断目录。 |
 
-安全发现与 SBOM 记录使用 OpenTelemetry Logs 管道。本地输出是诊断证据，默认保持关闭。
+HTTP/protobuf 在基础 URL 后追加 `/v1/security/findings` 和 `/v1/security/sbom/snapshots`。使用一元 gRPC 时将模式设为 `grpc`，填写带协议且不含 RPC 路径的地址，例如 `https://host:port`。单独覆盖地址时，`BEACON_SECURITY_FINDINGS_EXPORTER_ENDPOINT` 和 `BEACON_SECURITY_SBOM_EXPORTER_ENDPOINT` 接受完整 HTTP URL 或 gRPC 服务地址。没有有效地址的信号不会远程发送。
 
-## Kubernetes
+## 从 Logs 迁移 {#migration}
 
-在应用镜像中安装完整软件包，并参考
-[固定版本的 Deployment 示例](https://github.com/beacon-observability/beacon-nodejs/blob/v4.0.0/packages/security-nodejs/examples/kubernetes/deployment.yaml)。
-普通应用容器只需设置 ESM 预加载和环境变量，不需要 Security sidecar 或 init
-container。
+1. 先升级接收端。Security 4.1.2 使用独立的 `beacon.security.v1` protobuf 协议。将 Security 路由和请求头迁移到上表变量。常规 Logs 独立运行，Security 不双写，也不回退到 Logs。
+2. [同时升级三个包](../zero-code/nodejs.md)。预加载方式复用 SDK Resource，独立接入时必须显式提供同一份 Resource。使用 Kubernetes 时，在应用镜像中安装完整包，在应用容器中设置 ESM 预加载和 Security 环境变量。
+3. 在接收端按 `event_id` 核对请求级安全发现，并检查完整的运行时清单。收齐分片并校验完整快照哈希后再替换清单。本地协议检查不能证明 DataKit 兼容性、后端持久化或可检索性。
 
-移除 `BEACON_SECURITY_ENABLED` 或将其设为 `false` 即可关闭 Security，同时保留常规
-零代码遥测。
+SBOM 在首次成功采集、清单变化和定期刷新时发布。`BEACON_SECURITY_SBOM_REFRESH_SECONDS` 默认为每轮扫描完成后等待 300 秒，`BEACON_SECURITY_SBOM_RESEND_INTERVAL_SECONDS` 默认为未变化清单每 1800 秒重发。将两者设为相同值可在每次成功扫描后发布。本地诊断保留 schema v2 和 fingerprint v1。启用本地 CycloneDX 输出时默认为 `full`，设置 `BEACON_SECURITY_SBOM_LOCAL_OUTPUT_MODE=package` 可省略位置和冗余诊断信息。
 
-## 原生日志输出与迁移
-
-本版本使用 `beacon-security-log-body-v1` 输出协议，固定 Security 规范提交
-`d9d76e5a41d974d294bb596e06918bb954319bf6`。
-事件时间读取 OTel 原生 `time_unix_nano`，请求记录标识读取 LogRecord
-`attributes.event_id`。Body 是紧凑单行 schema v2 JSON，只需解析一次；仅移除
-`observed_at` 和 `occurrence_id`，其他字段路径、值和嵌套保持不变。
-`source` 同时保留在 Body 和 attributes 中，不再有 SIEM 信封或 `message` 包装。
-Fingerprint v1 和清单 ID 算法不变。记录预算及清单拆分按最终紧凑 UTF-8 Body
-字节数计算，队列重试保留原生时间与标识。本地纯 Body 诊断文件不含原生时间和 ID，
-不能作为完整传输归档。
-
-先升级消费者，再升级生产端；收齐清单一轮的全部分片后才能替换此前完整列表。
-回滚时必须同时恢复此前校验过的生产端及匹配的 SIEM 消费者。
-
-回滚恢复 Node.js 3.0.0 及匹配消费者。
+设置 `BEACON_SECURITY_ENABLED=false` 并重启即可关闭 Security。完整回滚时将三个包恢复为 4.1.1，恢复旧锁文件、OTLP Logs 路由和 Profile 标签映射后重启。参阅[版本化协议指南](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.2/packages/security-nodejs/WIRE-PROTOCOL.md)。
