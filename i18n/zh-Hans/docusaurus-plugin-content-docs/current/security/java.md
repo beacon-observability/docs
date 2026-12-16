@@ -7,30 +7,33 @@ description: 在完整 Beacon Java Agent 中启用 Security。
 
 # Java Security
 
-本指南使用 Beacon Java 1.5.2；Security 自 1.1.0 起嵌入完整 Agent JAR。继续使用
+本指南使用 Beacon Java 1.5.3；Security 自 1.1.0 起嵌入完整 Agent JAR。继续使用
 [Java 零代码指南](../zero-code/java.md)中的同一个 `-javaagent` 配置；无需安装或维护
 独立的 Security JAR。
 
-## 启用 Security
+## 从 OTLP Logs 迁移 {#migration}
 
-启用前，先从 [1.5.2 Release](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.2)
-下载完整 Agent JAR，并将其命名为 `beacon-javaagent.jar`。
+Security 默认关闭。升级前请确认接收端支持 [Security Wire v1](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/extensions/security/WIRE-PROTOCOL.md)（`beacon-security-proto-v1`）。安全发现与运行时 SBOM 快照不再通过 OTLP Logs 发送，不双写也不自动回退。应用的链路、指标和日志配置保持不变。
 
 ```bash
 export BEACON_SECURITY_ENABLED=true
 export OTEL_SERVICE_NAME=orders
-export OTEL_RESOURCE_ATTRIBUTES=service.namespace=shop
-export OTEL_LOGS_EXPORTER=otlp
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+export BEACON_SECURITY_EXPORTER_MODE=http
+export BEACON_SECURITY_EXPORTER_ENDPOINT=http://127.0.0.1:9529
 java -javaagent:./beacon-javaagent.jar -jar orders.jar
 ```
 
-Agent 通过 OpenTelemetry Logs 导出安全发现和运行时依赖清单；本地 CycloneDX 文件需显式
-启用诊断输出。Security 默认关闭。
-安全发现表示已建模的运行时观测或候选风险，并非已经确认的漏洞。
+默认模式 `none` 关闭远程导出。没有配置端点的信号仅在本地处理。HTTP/protobuf 在基础地址后追加 `/v1/security/findings` 和 `/v1/security/sbom/snapshots`。使用 gRPC 时将模式设为 `grpc`，端点不带 RPC 路径，例如 `http://127.0.0.1:4317`。两种传输方式共用 Agent 隔离的 OkHttp 引擎，支持 TLS/mTLS、gzip 和有限重试。
 
-## 原生日志输出与升级 {#native-log-output-and-migration}
+如果接收端仍需要 Logs，请保留或回退到 [v1.5.2](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.2) 并恢复原有 Logs 配置和 HTTP Profiling 映射。
+
+## 运行时 SBOM
+
+启用 Security 后，Agent 默认每 300 秒采集一次，发送首个完整快照及后续变化，清单不变时默认间隔 1,800 秒重发。判断数据是否过期时需考虑采集延迟和 `otel.instrumentation.beacon-security.sbom.resend-interval-seconds`。按采集 ID 和完整清单哈希校验全部分片后再替换上一份完整清单。
+
+仍可使用本地证据、台账及紧凑的 CycloneDX JSON 排障。设置 `OTEL_INSTRUMENTATION_BEACON_SECURITY_SBOM_LOCAL_OUTPUT_MODE=package` 可省略本地 CycloneDX 中的位置和重复生命周期属性。
+
+## 历史版本 1.5.1–1.5.2 的日志 {#native-log-output-and-migration}
 
 [Java 1.5.1](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.1)
 直接在 OTel LogRecord Body 中导出紧凑的单行 JSON 对象，不再有 SIEM 外层或
@@ -94,15 +97,18 @@ Shell 分析支持作为独立参数传给 `sh`、`bash`、`dash`、`ksh`、`zsh
 
 分析最多处理 8,192 个 UTF-16 代码单元和 64 个精确污点范围。不支持的输入、不精确范围及
 预算耗尽都保留不确定性。分析不会进行利用重放、网络探测、JDBC 元数据查询或文件系统
-解析。Java 1.5.2 没有网络允许列表或文件系统根目录策略；依赖边界策略的 SSRF、可执行文件
+解析。Java 1.5.3 没有网络允许列表或文件系统根目录策略；依赖边界策略的 SSRF、可执行文件
 选择及路径判断仍为 `unknown`，规范化不代表安全。参见
-[已发布的分析参考](https://github.com/beacon-observability/beacon-java/blob/v1.5.2/extensions/security/README.md#analysis-support-and-limits)。
+[已发布的分析参考](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/extensions/security/README.md#analysis-support-and-limits)。
 
 ## 参数参考
 
 | 环境变量 | 默认值 | 用途 |
 | --- | --- | --- |
 | `BEACON_SECURITY_ENABLED` | `false` | 启用 Security 生命周期和运行时观测。 |
+| `BEACON_SECURITY_EXPORTER_MODE` | `none` | 选择 `http` 或 `grpc` 开启远程导出。 |
+| `BEACON_SECURITY_EXPORTER_ENDPOINT` | 未设置 | HTTP 基础地址或 gRPC 端点。 |
+| `BEACON_SECURITY_EXPORTER_HEADERS` | 未设置 | Security 请求头，多个值用逗号分隔。 |
 | `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED` | `false` | 设为 `true` 后导出 `attack_evidence.status=no_evidence` 的安全发现。 |
 | `BEACON_SECURITY_SBOM_ENABLED` | `true` | 在 Security 启用时采集运行时 SBOM。 |
 | `BEACON_SECURITY_LOCAL_OUTPUT_ENABLED` | `false` | 启用进程本地诊断快照。 |
@@ -111,18 +117,17 @@ Shell 分析支持作为独立参数传给 `sh`、`bash`、`dash`、`ksh`、`zsh
 | `BEACON_SECURITY_ANALYSIS_SQL_DIALECT` | `unknown` | 设置为 `ansi` 以开启受支持的 SQL 词法子集。 |
 | `BEACON_SECURITY_EVIDENCE_FILE` | 未设置 | 设置可选的诊断 JSONL 文件。 |
 
-常规 OpenTelemetry 变量负责资源身份、传输与认证。本地输出仅用于诊断，不是持久化或
-集群级投递机制。
+服务标识来自 SDK Resource。使用 Security 导出器配置传输和认证。本地诊断记录不能证明远端已存储数据。
 
 ## 安全发现的导出策略
 
-默认不导出 `attack_evidence.status=no_evidence` 的安全发现；`unknown`、`suspected` 和 SBOM 的导出资格不变。需要恢复旧行为时，设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true`。该开关影响 OpenTelemetry Logs 和证据 JSONL，不关闭内部检测、本地发现快照或 Span 摘要，也不阻止同一请求中的证据升级。参阅[统一导出策略](index.md#finding-export-policy)。
+默认不导出 `attack_evidence.status=no_evidence` 的安全发现；`unknown`、`suspected` 和 SBOM 的导出资格不变。需要恢复旧行为时，设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true`。该开关影响 Wire 导出和证据 JSONL，不关闭内部检测、本地发现快照或 Span 摘要，也不阻止同一请求中的证据升级。参阅[统一导出策略](index.md#finding-export-policy)。
 
 Java 也可通过 JVM 参数 `-Dbeacon.security.export.no-evidence.enabled=true` 启用；将参数放在 `-jar` 之前。
 
 ## Kubernetes
 
-将正式发布的 1.5.2 Agent JAR 放入应用镜像或挂载卷，并通过 `JAVA_TOOL_OPTIONS=-javaagent:/path/to/beacon-javaagent.jar` 加载。容器镜像单独发布；按所选镜像实际包含的 JAR 版本和摘要部署。普通工作负载应保持本地输出关闭。
+将正式发布的 1.5.3 Agent JAR 放入应用镜像或挂载卷，并通过 `JAVA_TOOL_OPTIONS=-javaagent:/path/to/beacon-javaagent.jar` 加载。普通工作负载应保持本地输出关闭。
 
 移除 `BEACON_SECURITY_ENABLED` 或将其设为 `false` 即可关闭 Security，同时保留常规
 零代码遥测。
