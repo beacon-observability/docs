@@ -142,7 +142,9 @@ Java also accepts `-Dbeacon.security.export.no-evidence.enabled=true`; put the J
 
 ## Kubernetes
 
-Place the released 1.5.3 Agent JAR in the application image or a mounted volume and load it with `JAVA_TOOL_OPTIONS=-javaagent:/path/to/beacon-javaagent.jar`. Keep local output disabled for normal workloads.
+Use the [Agent image](../zero-code/java.md#container) in a multi-stage build or copy `/javaagent.jar` into a shared volume with an init container.
+
+If the JAR is at `/opt/beacon/javaagent.jar` in the application container, append `-javaagent:/opt/beacon/javaagent.jar` to its `JAVA_TOOL_OPTIONS`. Keep local output disabled for normal workloads.
 
 Remove `BEACON_SECURITY_ENABLED` or set it to `false` to disable Security while
 leaving normal zero-code telemetry active.

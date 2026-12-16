@@ -49,6 +49,16 @@ java -javaagent:./beacon-javaagent.jar -jar app.jar
 
 必须将 `-javaagent` 放在 `-jar` 或应用主类之前，其他 JVM 与应用参数保持不变。
 
+## 将 Agent 复制到应用镜像 {#container}
+
+[1.5.3 镜像](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/beacon/docker/javaagent/README.md) 为 Linux amd64 和 arm64 提供相同的 Agent JAR，不包含 JVM 或应用。在应用 Dockerfile 的运行时阶段 `FROM` 指令后添加以下一行，使用清单摘要锁定两个平台的镜像。
+
+```dockerfile
+COPY --from=ghcr.io/beacon-observability/beacon-java:1.5.3@sha256:01f703456d45ad5af1549cdc78faa88fb55c9bf7eb0826097fd061e0e8025f33 /javaagent.jar /opt/beacon/javaagent.jar
+```
+
+部署时将 `-javaagent:/opt/beacon/javaagent.jar` 追加到应用的 `JAVA_TOOL_OPTIONS`。
+
 ## 调试与诊断
 
 沿用上文的服务名和 OTLP 配置，临时开启 Agent 调试日志并保存输出：

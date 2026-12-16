@@ -127,7 +127,9 @@ Java 也可通过 JVM 参数 `-Dbeacon.security.export.no-evidence.enabled=true`
 
 ## Kubernetes
 
-将正式发布的 1.5.3 Agent JAR 放入应用镜像或挂载卷，并通过 `JAVA_TOOL_OPTIONS=-javaagent:/path/to/beacon-javaagent.jar` 加载。普通工作负载应保持本地输出关闭。
+可在多阶段构建中使用 [Agent 镜像](../zero-code/java.md#container)，也可通过初始化容器将 `/javaagent.jar` 复制到共享卷。
+
+若应用容器中的 JAR 路径为 `/opt/beacon/javaagent.jar`，请将 `-javaagent:/opt/beacon/javaagent.jar` 追加到该容器的 `JAVA_TOOL_OPTIONS`。普通工作负载应保持本地输出关闭。
 
 移除 `BEACON_SECURITY_ENABLED` 或将其设为 `false` 即可关闭 Security，同时保留常规
 零代码遥测。

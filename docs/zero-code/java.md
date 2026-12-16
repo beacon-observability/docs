@@ -49,6 +49,16 @@ java -javaagent:./beacon-javaagent.jar -jar app.jar
 
 Put `-javaagent` before `-jar` or the application's main class. Keep all existing JVM and application arguments unchanged.
 
+## Copy the Agent into an application image {#container}
+
+The [1.5.3 image](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/beacon/docker/javaagent/README.md) contains the same Agent JAR for Linux amd64 and arm64. It includes no JVM or application. Add this line to your application’s Dockerfile after its runtime `FROM` instruction. The digest pins both platforms.
+
+```dockerfile
+COPY --from=ghcr.io/beacon-observability/beacon-java:1.5.3@sha256:01f703456d45ad5af1549cdc78faa88fb55c9bf7eb0826097fd061e0e8025f33 /javaagent.jar /opt/beacon/javaagent.jar
+```
+
+Append `-javaagent:/opt/beacon/javaagent.jar` to the application’s `JAVA_TOOL_OPTIONS` at deployment time.
+
 ## Debugging and diagnostics
 
 Keep the service name and OTLP settings above. Temporarily enable Agent debug logging and capture the output:
