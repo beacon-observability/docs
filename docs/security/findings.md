@@ -18,7 +18,11 @@ Python versions; it does not imply equivalent analysis in PHP or .NET. See
 | --- | --- | --- | --- |
 | Java | [1.3.0](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.0) | [1.3.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.3) | [1.5.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.3) |
 | Node.js | [1.3.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v1.3.0) | [2.0.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v2.0.0) | [4.1.2](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.2) |
-| Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.0) |
+| Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.1](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.1) |
+
+[PHP 1.3.3](php.md#migration) sends findings and runtime SBOM over HTTP/protobuf. The PHP LogRecord instructions apply to 1.3.2.
+
+[Python 1.5.1](python.md#migration) uses Security Wire v1. Deduplicate occurrences by protobuf `event_id` and group them by `finding_id`. The Python LogRecord instructions below describe historical data.
 
 [Node.js 4.1.2](nodejs.md#migration) preserves the request occurrence ID as wire `event_id` over Security Wire v1.
 
@@ -30,12 +34,12 @@ Python versions; it does not imply equivalent analysis in PHP or .NET. See
 
 [Ruby Security 0.4.2](ruby.md#migration) sends findings and SBOM snapshots over Security Wire v1 protobuf. The LogRecord decoding instructions below apply to earlier Ruby releases.
 
-Java 1.5.1, Python 1.5.0, Node.js 4.1.1, PHP 3.1.0, Ruby 1.3.1 / Security 0.4.1,
+Java 1.5.1, Python 1.5.0, Node.js 4.1.1, PHP 1.3.2, Ruby 1.3.1 / Security 0.4.1,
 and .NET 1.1.4 read event time from native OTel `time_unix_nano` and occurrence
 identity from LogRecord `attributes.event_id`. Their compact v2 Bodies omit only
 `observed_at` and `occurrence_id`; parse it once for all other fields. See the
 [Java migration guide](java.md#native-log-output-and-migration) and
-[Python migration guide](python.md#native-log-output-and-migration).
+[Python migration guide](python.md#migration).
 
 For Java 1.5.0 and Python 1.3.0, parse the SIEM envelope's `message` as JSON and read the embedded `schema_version`; use top-level `event_id`, `trace_id`, `span_id`, and `instance_id` for correlation. Other historical formats below refer to the original event body. Read `schema_version` before interpreting a record. The event name remains
 `beacon.security.finding` and fingerprint version remains `1`. A shared schema
@@ -146,15 +150,14 @@ loss, transport failure, or retention. Counts from received records describe
 received observations, not a complete census. Neither an occurrence nor an
 OpenTelemetry API call guarantees durable delivery or backend acknowledgement.
 
-## Historical Ruby and PHP SIEM migration
+## Historical Ruby SIEM migration
 
 [Ruby 1.3.0](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.0)
-and [PHP 2.0.0](https://github.com/beacon-observability/beacon-php/releases/tag/v2.0.0)
-emit SIEM v1 envelopes. Their complete original v2 evidence is the string in
+emits SIEM v1 envelopes. Its complete original v2 evidence is the string in
 `message`; parse it for `occurrence_id`, `finding_id`, attack evidence and inventory
 parts. Top-level `event_id` identifies the occurrence or deterministic inventory
 part. Required `instance_id` and available `trace_id`, `span_id`, and numeric
 `trace_flags` retain process/invocation correlation. Old span aliases are absent.
 Finding outcome remains `unknown` and severity `informational`; these are not
-exploit success or assessed risk. Approximate Ruby/PHP observations remain unknown
+exploit success or assessed risk. Approximate Ruby observations remain unknown
 attack evidence and do not imply Java/Node.js/Python analysis parity.
