@@ -7,81 +7,67 @@ description: Enable Beacon Security through the existing beacon command.
 
 # Python Security
 
-Beacon Python 1.5.0 includes Security in the `beacon-otel` wheel. It supports
+Beacon Python 1.5.1 includes Security in the `beacon-otel` wheel. It supports
 standard-GIL CPython 3.11 through 3.14 and uses the existing `beacon` command;
 there is no separate Security distribution.
 
-## Enable Security
+## Migrate from Logs {#migration}
 
-Upgrade to 1.5.0 in the application's existing virtual environment first. Retain
-the framework extras used by the application; if the optional `beacon-profiling`
-package is installed, upgrade it to 1.5.0 as well:
+Before upgrading to [1.5.1](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.1), prepare a Security Wire v1 protobuf receiver for findings and runtime SBOMs. A Logs-only receiver will stop receiving both. Security defaults to off. Even when enabled, remote export defaults to `none`. Neither `OTEL_LOGS_EXPORTER` nor `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` configures Security.
+
+Follow the [upgrade steps](../zero-code/python.md) with your existing extras. Choose one transport below and replace the example URL with your receiver.
+
+### HTTP
+
+Use a base URL. Beacon appends `/v1/security/findings` and `/v1/security/sbom/snapshots` for the two POST requests (`application/x-protobuf`).
 
 ```bash
-pip install 'beacon-otel==1.5.0'
-beacon --version
+export BEACON_SECURITY_EXPORTER_MODE=http
+export BEACON_SECURITY_EXPORTER_ENDPOINT=http://127.0.0.1:8080
 ```
+
+### gRPC
+
+Use a URL without a path. The receiver must implement `ExportFindings` and `PublishSbom` on `beacon.security.v1.SecurityExportService`.
+
+```bash
+export BEACON_SECURITY_EXPORTER_MODE=grpc
+export BEACON_SECURITY_EXPORTER_ENDPOINT=https://security.example.com:443
+```
+
+### Enable and verify
+
+In the same shell, set the application module prefix and restart with the application's usual command prefixed by `beacon`. Keep the normal telemetry settings.
 
 ```bash
 export BEACON_SECURITY_ENABLED=true
 export BEACON_SECURITY_PYTHON_INCLUDE=orders
 export OTEL_SERVICE_NAME=orders
 export OTEL_RESOURCE_ATTRIBUTES=service.namespace=shop
-export OTEL_LOGS_EXPORTER=otlp
-export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4317
 beacon uvicorn orders.asgi:application --host 0.0.0.0 --port 8000
 ```
 
-`BEACON_SECURITY_PYTHON_INCLUDE` contains Python module prefixes, not file
-paths. Without it, the enabled lifecycle can export the runtime SBOM but does
-not transform application modules or produce modeled-flow findings.
+Check both signals separately at the receiver after restarting. Restart again after changing exporter settings.
 
-## Native log output and migration
+- **Findings** — Send a request through a modeled flow. Without a module prefix, SBOM can still run but application modules are not transformed. Deduplicate retries by `event_id`. The stable fingerprint is `finding_id`.
+- **SBOM** — Expect the first successful collection, then dependency changes and periodic resends. Collection runs asynchronously every 300 seconds by default. Unchanged inventories are due for resend after 1,800 seconds. Assemble all parts for a `collection_id` before replacing the last complete snapshot. Ignore duplicates and older collections. A complete empty snapshot clears inventory.
 
-Since [version 1.4.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.4.0),
-Security exports one compact, single-line v2 JSON object directly in the OTel Logs Body.
-There is no SIEM envelope or `message` wrapper. `schema_version` stays at the top
-level; fingerprint v1 is unchanged. Evidence, request/sink context, dependencies,
-`source`, `instance_id`, `trace_id` and active invocation `span_id` retain their
-existing Body paths. Missing trace context is omitted.
+A successful response can contain individual rejections. Check `delivery()` for per-signal failures and losses. Retries are bounded and there is no durable replay. Receiver acknowledgment alone cannot confirm backend storage.
 
-Coordinate producer and receiver upgrades:
+### Historical records and rollback {#native-log-output-and-migration}
 
-| Data | 1.5.0 transmitted location |
-| --- | --- |
-| Event time, formerly logical `observed_at` | Native OTel `time_unix_nano`; omitted from Body |
-| Finding occurrence identity, formerly `occurrence_id` | LogRecord `attributes.event_id`; omitted from Body |
-| Stable finding identity | Body `finding_id` |
-| Inventory event identity | LogRecord `attributes.event_id`, deterministic per collection and part |
-| Python runtime version | String-valued LogRecord `attributes.language_version` on findings and runtime SBOM |
+For 1.5.0 Logs, parse the compact v2 JSON Body once. Read native `time_unix_nano`, LogRecord attributes `event_id` and `language_version`, and Body `finding_id`. The older 1.3.0 envelope uses `message`. Keep the corresponding decoders for historical data. Optional local evidence JSONL retains the diagnostic wrapper with decimal-string `time_unix_nano`, `body` and `attributes`, independent of remote export.
 
-Parse Body once for the remaining v2 fields. Inventory assembly uses Body
-`instance_id`, native event time, and Body `part_index`/`part_count`; incomplete
-rounds must not clear previous completed inventory. Event time retains available
-precision up to nine fractional digits and does not change during queue flushing.
-Invalid or unrepresentable timestamps fail export explicitly.
-
-Body byte limits and inventory splitting use final compact UTF-8 Body bytes;
-export rate budgets also reserve native metadata and attribute overhead. Existing
-evidence sampling and declared truncation still apply. Diagnostic evidence JSONL
-now stores `time_unix_nano` as a decimal string, the exact Body string in `body`,
-and LogRecord `attributes` outside Body. This file wrapper is never the OTLP Body.
-
-Version 1.3.0 used a SIEM envelope with evidence inside `message`. Historical
-records keep their original decoder; there is no output-format switch. For
-rollback, reinstall matching 1.3.0 packages and restore that receiver and file
-decoder. Local OTLP tests do not establish production backend compatibility.
+To roll back, reinstall 1.5.0 with the same extras and matching profiler if used, restore the Logs configuration and receiver, then restart.
 
 Security supports synchronous and asynchronous HTTPX 0.29 clients starting with 1.5.0.
 
 ## Findings and analysis
 
 Per-request occurrences and request-specific attack evidence are available from
-1.2.0; schema v2 is available from 1.2.3. This page uses 1.5.0, with
-LogRecord `attributes.event_id` identifying the request occurrence. Detail sampling is independent
+1.2.0; schema v2 is available from 1.2.3. Detail sampling is independent
 of occurrence export and trace sampling; empty evidence arrays may be omitted,
-and sampling alone does not mean truncation. Online bodies have no cumulative
+and sampling alone does not mean truncation. Wire events have no cumulative
 occurrence total; consumers aggregate received occurrences after deduplication.
 See [Findings and evidence](findings.md) for `unknown`, `no_evidence`, `suspected`,
 evidence upgrades, and delivery limits. No status guarantees successful exploitation.
@@ -101,11 +87,11 @@ fixed-destination path/query input are separate observations. Network allowlist
 and filesystem-root policies are not implemented, so related boundary judgments
 remain `unknown`; normalization does not establish safety. Byte strings are not
 analyzed as a known textual dialect. See the
-[version-pinned analysis reference](https://github.com/beacon-observability/beacon-python/blob/v1.5.0/beacon-otel/README.md).
+[version-pinned analysis reference](https://github.com/beacon-observability/beacon-python/blob/v1.5.1/beacon-otel/README.md).
 
 ### Exporting findings without attack evidence
 
-1.5.0 excludes `no_evidence` findings from OpenTelemetry Logs and evidence
+1.5.1 excludes `no_evidence` findings from remote export and evidence
 JSONL by default. Set `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` to restore
 their export. `unknown` and `suspected` remain eligible, and SBOM is unaffected.
 Filtering happens before queue admission and is not export loss; internal
@@ -119,6 +105,13 @@ was detected.
 | Environment variable | Default | Purpose |
 | --- | --- | --- |
 | `BEACON_SECURITY_ENABLED` | `false` | Enables the Security lifecycle and runtime SBOM. |
+| `BEACON_SECURITY_EXPORTER_MODE` | `none` | Choose `http` or `grpc` for remote export. |
+| `BEACON_SECURITY_EXPORTER_ENDPOINT` | Unset | Base URL with `http://` or `https://`. A signal without an effective endpoint stays local. |
+| `BEACON_SECURITY_EXPORTER_HEADERS` | Unset | Comma-separated `key=value` pairs with percent-encoded values. Keep credentials out of URLs. |
+| `BEACON_SECURITY_EXPORTER_COMPRESSION` | `gzip` | Use `none` to disable compression. |
+| `BEACON_SECURITY_EXPORTER_TIMEOUT_MS` | `10000` | Request timeout in milliseconds. |
+| `BEACON_SECURITY_SBOM_REFRESH_SECONDS` | `300` | Delay between collections. |
+| `BEACON_SECURITY_SBOM_RESEND_INTERVAL_SECONDS` | `1800` | Resend interval for unchanged inventory. |
 | `BEACON_SECURITY_PYTHON_INCLUDE` | Empty | Selects application module prefixes for finding collection. |
 | `BEACON_SECURITY_PYTHON_EXCLUDE` | Empty | Excludes module prefixes and takes precedence over include. |
 | `BEACON_SECURITY_FINDINGS_SAMPLE_SECONDS` | `300` | Full-evidence interval per finding in seconds. |
@@ -129,13 +122,12 @@ was detected.
 | `BEACON_SECURITY_OUTPUT` | `./beacon-security-output/<instance-id>` | Sets the diagnostic directory. |
 | `BEACON_SECURITY_EVIDENCE_FILE` | Unset | Sets an optional diagnostic JSONL file. |
 
-Findings and SBOM records use the OpenTelemetry Logs pipeline. Local output is
-diagnostic evidence and remains off by default.
+Both `BEACON_SECURITY_FINDINGS_EXPORTER_ENABLED` and `BEACON_SECURITY_SBOM_EXPORTER_ENABLED` default to `true` and respect mode `none`. Override the base endpoint per signal with `BEACON_SECURITY_FINDINGS_EXPORTER_ENDPOINT` or `BEACON_SECURITY_SBOM_EXPORTER_ENDPOINT`. Supply the full path for HTTP overrides and no path for gRPC. For custom trust use `BEACON_SECURITY_EXPORTER_TLS_CA_FILE`. For mutual TLS set both `BEACON_SECURITY_EXPORTER_TLS_CERT_FILE` and `BEACON_SECURITY_EXPORTER_TLS_KEY_FILE`.
 
 ## Kubernetes and Gunicorn
 
-Install `beacon-otel==1.5.0` in the application image and follow the
-[version-pinned Deployment example](https://github.com/beacon-observability/beacon-python/blob/v1.5.0/beacon-otel/examples/kubernetes/deployment.yaml).
+Install `beacon-otel==1.5.1` in the application image and follow the
+[version-pinned Deployment example](https://github.com/beacon-observability/beacon-python/blob/v1.5.1/beacon-otel/examples/kubernetes/deployment.yaml).
 No Security sidecar or init container is needed.
 
 Gunicorn must initialize telemetry after each worker fork. Use the release's

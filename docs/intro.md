@@ -36,7 +36,7 @@ These versions apply to the Beacon releases in the language guides. See those gu
 | [Python](zero-code/python.md) | Python 3.10, 3.11, 3.12, 3.13, 3.14 |
 | [Node.js](zero-code/nodejs.md) | Node.js 18.19+, 20.6+, 22, 24 |
 | [.NET](zero-code/dotnet.md) | CoreCLR .NET 10, 11 on the mainline. For .NET 8 on CentOS 7.9 x86_64 see [1.1.2.1](zero-code/dotnet.md#centos-7-maintenance-release) |
-| [PHP](zero-code/php.md) | PHP 8.2, 8.3, 8.4 |
+| [PHP](zero-code/php.md) | Linux glibc x86_64, PHP 8.2, 8.3, 8.4 |
 | [Ruby](ruby.md) | CRuby 3.3.12; source gems require Ruby 3.3+, see the language guide for other runtimes |
 | [Rust / Fastrace](fastrace.md) | Rust 1.91.0+ and Cargo |
 | [C++](cpp.md) | C++17; see the language guide for build requirements |
@@ -62,4 +62,4 @@ Ruby currently provides a source release with Net::HTTP tracing. Release v1.3.2 
 
 Security is disabled by default. See the [Security guides](security/index.md) for the released Java, Python, Node.js, .NET, PHP, Ruby, and C++ activation and runtime scope.
 
-Java 1.5.3, Python 1.2.4, and Node.js 4.1.2 suppress findings without exploitation evidence by default and provide a switch to include them. See the [Security export policy](security/index.md#finding-export-policy).
+Java 1.5.3, Python 1.5.1, and Node.js 4.1.2 suppress findings without exploitation evidence by default and provide a switch to include them. See the [Security export policy](security/index.md#finding-export-policy).

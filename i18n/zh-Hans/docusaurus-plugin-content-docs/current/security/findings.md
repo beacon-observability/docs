@@ -16,7 +16,11 @@ PHP 或 .NET 具有相同的分析能力；.NET 已发布范围见 [.NET Securit
 | --- | --- | --- | --- |
 | Java | [1.3.0](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.0) | [1.3.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.3) | [1.5.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.3) |
 | Node.js | [1.3.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v1.3.0) | [2.0.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v2.0.0) | [4.1.2](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.2) |
-| Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.0) |
+| Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.1](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.1) |
+
+[PHP 1.3.3](php.md#migration) 通过 HTTP/protobuf 发送安全发现和运行时 SBOM。下文 PHP LogRecord 解码说明适用于 1.3.2。
+
+[Python 1.5.1](python.md#migration) 使用 Security Wire v1。按 protobuf 中的 `event_id` 去重，按 `finding_id` 聚合。下文 Python LogRecord 解码说明仅适用于历史数据。
 
 [Node.js 4.1.2](nodejs.md#migration) 通过 Security Wire v1 的 `event_id` 保留请求记录标识。
 
@@ -28,11 +32,11 @@ PHP 或 .NET 具有相同的分析能力；.NET 已发布范围见 [.NET Securit
 
 [Ruby Security 0.4.2](ruby.md#migration) 使用 Security Wire v1 protobuf 发送安全发现和 SBOM 快照。下文的 LogRecord 解码步骤适用于旧版 Ruby。
 
-Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 3.1.0、Ruby 1.3.1 / Security 0.4.1
+Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 1.3.2、Ruby 1.3.1 / Security 0.4.1
 和 .NET 1.1.4 从 OTel 原生 `time_unix_nano` 读取事件时间，从 LogRecord
 `attributes.event_id` 读取请求记录标识。紧凑 v2 Body 仅省略 `observed_at` 与
 `occurrence_id`，解析一次即可读取其余字段。参见 [Java 升级说明](java.md#native-log-output-and-migration)和
-[Python 升级说明](python.md#原生日志输出与升级)。
+[Python 升级说明](python.md#migration)。
 
 Java 1.5.0 与 Python 1.3.0 需先将 SIEM 封装中的 `message` 解析为 JSON，再读取内部的 `schema_version`；顶层 `event_id`、`trace_id`、`span_id`、`instance_id` 用于关联。下文旧格式指原始事件正文。解读记录前先读取 `schema_version`。事件名称仍为 `beacon.security.finding`，指纹版本
 仍为 `1`。共享 schema 不代表运行时覆盖范围相同。旧生产端可能缺少可选的请求记录、
@@ -130,13 +134,12 @@ Java 1.3.4、Node.js 2.0.2 和 Python 1.2.4 默认不向 OpenTelemetry Logs 和�
 基于已收到记录的计数只代表已收到的观测，不是完整普查。请求记录或 OpenTelemetry API
 调用都不保证持久化投递或后端确认。
 
-## 历史 Ruby 与 PHP SIEM 迁移
+## 历史 Ruby SIEM 迁移
 
 [Ruby 1.3.0](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.0)
-和 [PHP 2.0.0](https://github.com/beacon-observability/beacon-php/releases/tag/v2.0.0)
 使用 SIEM v1 信封。`message` 是完整原始 v2 证据字符串，解析后读取 `occurrence_id`、
 `finding_id`、攻击证据及清单分片。顶层 `event_id` 标识 occurrence 或确定性的清单分片，
 必填 `instance_id` 和可用的 `trace_id`、`span_id`、整数 `trace_flags` 保留进程和当前调用关联。
 不再输出旧 span 别名。Finding 的 outcome 始终为 `unknown`，severity 为 `informational`，
-不代表利用成功或风险等级。Ruby/PHP 的近似关联仍报告 unknown 攻击证据，不能据此推断它们
+不代表利用成功或风险等级。Ruby 的近似关联仍报告 unknown 攻击证据，不能据此推断它们
 具有 Java、Node.js 或 Python 的精确分析能力。

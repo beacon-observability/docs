@@ -6,55 +6,50 @@ description: 通过统一安装脚本部署 Beacon PHP，并在应用代码运�
 
 # PHP 零代码接入
 
-[Beacon PHP 3.1.0](https://github.com/beacon-observability/beacon-php/releases/tag/v3.1.0) 支持 PHP 8.2、8.3 和 8.4。默认独立安装器会选择 Beacon 原生扩展 1.1.0，并安装隔离的 Agent 运行时，无需 Composer，保留应用原有依赖。Linux glibc x86_64 支持独立安装；其他平台限制见[对应版本的部署说明](https://github.com/beacon-observability/beacon-php/blob/v3.1.0/docs/standalone.md)。
+[Beacon PHP 1.3.3](https://github.com/beacon-observability/beacon-php/releases/tag/v1.3.3) 支持 Linux glibc x86_64 上的 PHP 8.2–8.4。独立安装需要 `tar` 或 PHP Phar。安装器会部署隔离运行时，无需 Composer，也不修改应用依赖。
 
-## 安装
+## 下载与校验
+
+下载该版本的编译安装器。校验失败时请停止安装。发行附件中的 `SHA256SUMS` 还列出了运行时压缩包、库 ZIP、安装器及许可证的摘要。
 
 ```bash
 curl --fail --location --output beacon-setup.php \
-  https://github.com/beacon-observability/beacon-php/releases/download/v3.1.0/beacon-setup.php
+  https://github.com/beacon-observability/beacon-php/releases/download/v1.3.3/beacon-setup.php &&
+echo '3ad570f9b459c288c06b623262bb0e0bbc9fae61c8578eab2625e5ef92b58895  beacon-setup.php' | sha256sum -c -
+```
+
+## 安装
+
+安装器固定使用 [Beacon 原生扩展 1.1.0](https://github.com/beacon-observability/beacon-php-instrumentation/releases/tag/v1.1.0)，`phpversion("opentelemetry")` 显示的是引擎版本 `1.5.0`。自行管理扩展时，请先升级到 Beacon 1.1.0。确保有权写入 PHP 扩展目录、INI 目录和 `/opt/beacon/php`。可加 `--dry-run` 预览变更。
+
+```bash
 php beacon-setup.php --php-bin=all \
   --service-name=my-php-service \
   --otlp-endpoint=http://127.0.0.1:4318
 ```
 
-运行用户需要拥有 PHP 扩展目录、INI 目录和安装目录的写权限，Unix 默认安装到 `/opt/beacon/php`。使用 `--dry-run` 预览变更。Release 提供 `SHA256SUMS`，可独立校验安装器；安装器会校验下载的运行时和原生扩展制品。
+## 升级到 1.3.3
 
-运行时在应用代码前加载，包含选定的官方 PDO、cURL、Guzzle、Laravel 和 Symfony 探针，并保留已有 `auto_prepend_file` 的行为。应用手工埋点需要与 Agent 共用 SDK 和上下文时，可使用[高级 Composer 项目模式](https://github.com/beacon-observability/beacon-php/blob/v3.1.0/docs/standalone.md#advanced-composer-project-integration)。
+使用实验性 Security 时，请先[迁移接收端](../security/php.md#migration)。历史 2.x、3.x 构建的版本排序高于 1.3.3。独立安装升级时请明确使用上面已校验的 **1.3.3 安装器**。
+
+```bash
+php beacon-setup.php upgrade --php-bin=all
+```
+
+使用 [Composer 项目模式](https://github.com/beacon-observability/beacon-php/blob/v1.3.3/docs/standalone.md#advanced-composer-project-integration) 时，改由应用所有者执行以下命令，需安装 Composer 和 PHP ZIP。安装器会使用发行版 ZIP 作为 Composer artifact，更新项目文件并将 `beacon-observability/beacon-php` 精确固定为 `1.3.3`。
+
+```bash
+php beacon-setup.php --mode=project --project=/srv/application --components=auto
+```
 
 ## 启动与管理
 
-安装后重启 PHP-FPM 或 Apache，再生成应用请求。CLI 应用沿用原启动命令：
+安装或升级后重启 PHP-FPM 或 Apache。通过 FPM 池配置将环境变量传给 Worker。按原启动方式运行应用并产生请求。如需卸载，执行 `php beacon-setup.php uninstall --php-bin=all` 并重启服务。PHP 暂无性能分析组件。
 
 ```bash
 php beacon-setup.php doctor --php-bin=all
 php public/index.php
 ```
-
-安装器会记录服务名和上报地址默认值，PHP-FPM 使用 `clear_env=yes` 时也能生效。应用的 `OTEL_*` 环境变量可覆盖默认值；PHP-FPM 需要通过池配置将这些覆盖变量传给 Worker。
-
-升级前先下载目标 Release 的安装器。卸载会恢复原启动配置；升级或卸载后均需重启 PHP 服务：
-
-```bash
-php beacon-setup.php upgrade --php-bin=all
-php beacon-setup.php uninstall --php-bin=all
-```
-
-[Security 与运行时 SBOM](../security/php.md) 为实验性能力，需要显式开启。Beacon PHP 当前不提供 Profile 组件。
-
-## 原生扩展 1.1.0
-
-[Beacon PHP Instrumentation 1.1.0](https://github.com/beacon-observability/beacon-php-instrumentation/releases/tag/v1.1.0)
-是基于 OpenTelemetry 扩展 1.5.0 的独立原生扩展发布。产物与产品版本为 1.1.0，
-`phpversion("opentelemetry")` 返回 1.5.0。
-PHP Agent 3.1.0 安装器已选择原生扩展 1.1.0；升级已有安装前，先下载该版本安装器。
-
-显式管理原生扩展时，从该 Release 下载匹配的归档并用 `SHA256SUMS` 校验。
-PHP 8.2/8.3/8.4、操作系统、架构、NTS/TS 和 Windows 编译器 ABI 必须完全匹配；
-Windows PHP 8.2/8.3 使用 VS16，PHP 8.4 使用 VS17。参阅
-[固定版本的原生安装说明](https://github.com/beacon-observability/beacon-php-instrumentation/blob/v1.1.0/beacon/README.md)。
-Linux x86_64/PHP 8.3 产物可配合正式 Agent 1.3.0 运行时采集 PDO 链路。
-发布 CI 矩阵不等于完整的应用或框架兼容性保证。
 
 ## 调试与诊断
 

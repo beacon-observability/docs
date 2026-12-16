@@ -7,71 +7,65 @@ description: 通过现有 beacon 命令启用 Beacon Security。
 
 # Python Security
 
-Beacon Python 1.5.0 已在 `beacon-otel` wheel 中包含 Security。它支持标准 GIL 的
+Beacon Python 1.5.1 已在 `beacon-otel` wheel 中包含 Security。它支持标准 GIL 的
 CPython 3.11 至 3.14，并继续使用现有 `beacon` 命令，无需独立 Security 发行包。
 
-## 启用 Security
+## 从 Logs 迁移 {#migration}
 
-先在应用现有虚拟环境内升级到 1.5.0；同时保留应用使用的框架 extras，
-若已安装可选的 `beacon-profiling`，也将其升级到 1.5.0：
+升级到 [1.5.1](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.1) 前，先准备支持 Security Wire v1 protobuf 的接收端。仅支持 Logs 的接收端将无法收到安全发现和运行时 SBOM。Security 默认关闭，启用后远程导出模式仍默认为 `none`。`OTEL_LOGS_EXPORTER` 和 `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` 均不控制 Security 导出。
+
+按[升级步骤](../zero-code/python.md)保留原有 extras。选择以下一种传输方式，将示例地址替换为实际接收端。
+
+### HTTP
+
+填写基础 URL。Beacon 分别追加 `/v1/security/findings` 和 `/v1/security/sbom/snapshots`，通过 POST 发送 `application/x-protobuf` 请求。
 
 ```bash
-pip install 'beacon-otel==1.5.0'
-beacon --version
+export BEACON_SECURITY_EXPORTER_MODE=http
+export BEACON_SECURITY_EXPORTER_ENDPOINT=http://127.0.0.1:8080
 ```
+
+### gRPC
+
+填写不带路径的 URL。接收端须实现 `beacon.security.v1.SecurityExportService` 的 `ExportFindings` 和 `PublishSbom` 方法。
+
+```bash
+export BEACON_SECURITY_EXPORTER_MODE=grpc
+export BEACON_SECURITY_EXPORTER_ENDPOINT=https://security.example.com:443
+```
+
+### 启用与验证
+
+在同一终端中设置应用模块前缀，保留常规遥测配置，在原启动命令前加上 `beacon` 并重启应用。
 
 ```bash
 export BEACON_SECURITY_ENABLED=true
 export BEACON_SECURITY_PYTHON_INCLUDE=orders
 export OTEL_SERVICE_NAME=orders
 export OTEL_RESOURCE_ATTRIBUTES=service.namespace=shop
-export OTEL_LOGS_EXPORTER=otlp
-export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4317
 beacon uvicorn orders.asgi:application --host 0.0.0.0 --port 8000
 ```
 
-`BEACON_SECURITY_PYTHON_INCLUDE` 填写 Python 模块前缀，而不是文件系统路径。未设置时，
-已启用的生命周期仍可导出运行时 SBOM，但不会转换应用模块或产生已建模数据流发现。
+重启后在接收端分别核对两类信号。每次更改导出配置后都需要重启。
 
-## 原生日志输出与升级
+- **安全发现**：发送经过已建模数据流的请求。未设置模块前缀时仍可采集 SBOM，但不会转换应用模块。按 `event_id` 对重试记录去重，稳定指纹为 `finding_id`。
+- **SBOM**：首次成功采集、依赖变化和定期重发时上报。默认每隔 300 秒异步采集，清单未变化时默认满 1,800 秒后重发。收齐同一 `collection_id` 的所有分片后再替换上一次完整快照，忽略重复分片和更早的采集轮次。完整的空快照会清空清单。
 
-[从 1.4.0 起](https://github.com/beacon-observability/beacon-python/releases/tag/v1.4.0)
-直接在 OTel Logs Body 中导出单行、紧凑的 v2 JSON 对象，不再使用 SIEM 信封或
-`message` 包装。`schema_version` 保留在顶层，指纹 v1 不变。证据、请求与 sink
-上下文、依赖、`source`、`instance_id`、`trace_id` 和检测时的 `span_id` 保留原有
-Body 路径；缺失的 Trace 上下文不伪造。
+成功响应也可能包含单条拒收。通过 `delivery()` 分别检查各信号的失败与丢失计数。重试次数和时间有限，不支持持久化重放。接收端确认不代表后端已存储。
 
-生产端与接收端需同步升级：
+### 历史记录与回滚 {#原生日志输出与升级}
 
-| 数据 | 1.5.0 的传输位置 |
-| --- | --- |
-| 事件时间，原逻辑字段 `observed_at` | OTel 原生 `time_unix_nano`，Body 中省略 |
-| 请求发现标识，原 `occurrence_id` | LogRecord `attributes.event_id`，Body 中省略 |
-| 稳定发现标识 | Body `finding_id` |
-| 库存事件标识 | LogRecord `attributes.event_id`，按采集轮次与分片确定性生成 |
-| Python 运行时版本 | 安全发现和 SBOM 的 LogRecord `attributes.language_version`，以字符串表示 |
+解码 1.5.0 Logs 时，解析一次紧凑的 v2 JSON Body，读取原生 `time_unix_nano`、LogRecord 属性 `event_id` 和 `language_version`，以及 Body 中的 `finding_id`。更早的 1.3.0 信封使用 `message`。保留各版本的历史解码器。可选的本地证据 JSONL 仍使用包含十进制字符串 `time_unix_nano`、`body` 和 `attributes` 的诊断包装，独立于远程导出。
 
-Body 解析一次即可读取其余 v2 字段。库存组装使用 Body `instance_id`、原生事件时间
-以及 Body `part_index`/`part_count`；不完整轮次不能清空此前完整库存。事件时间保留
-已有精度，最多九位小数，不会随队列刷新而改变；无效或无法表示的时间会明确导致导出失败。
-
-Body 字节限制与库存分片按最终紧凑 UTF-8 Body 字节计算；导出速率预算也预留原生元数据
-和日志属性开销。原有证据采样与声明截断继续生效。诊断证据 JSONL 现将原生时间以十进制
-字符串存入 `time_unix_nano`，将精确 Body 字符串存入 `body`，并在 Body 外保留
-LogRecord `attributes`。该文件包装不会作为 OTLP Body 发送。
-
-1.3.0 使用 SIEM 信封，证据位于 `message`。历史记录继续使用原解码器，没有输出格式
-切换开关。回滚时同时安装匹配的 1.3.0 包，并恢复其接收端和文件解码器。本地 OTLP
-测试不代表生产后端兼容性已完成验收。
+回滚时使用原有 extras 重装 1.5.0，若使用性能分析也要回退到匹配版本。恢复原 Logs 配置和接收端后重启。
 
 从 1.5.0 起，Security 支持 HTTPX 0.29 的同步与异步客户端。
 
 ## 安全发现与分析
 
 逐请求记录与请求级攻击证据自 1.2.0 起提供，schema v2 自 1.2.3 起提供。
-本页使用 1.5.0，以 LogRecord `attributes.event_id` 标识请求记录。详细证据采样独立于请求记录导出和
-Trace 采样；空证据数组可以省略，采样本身不表示截断。在线载荷没有累计发生次数，
+详细证据采样独立于请求记录导出和
+Trace 采样；空证据数组可以省略，采样本身不表示截断。Wire 事件没有累计发生次数，
 消费端应对已收到的 occurrence 去重后聚合。参见[安全发现与证据](findings.md)，了解
 `unknown`、`no_evidence`、`suspected`、证据升级及投递限制；任何状态都不保证利用成功。
 
@@ -85,11 +79,11 @@ Shell 分析支持简单 POSIX `sh`、`bash`、`dash`、`ksh`、`zsh` 命令、�
 分隔符；展开、重定向、复合语法和其他 Shell 保持 `unknown`。普通 argv 与固定目标的
 路径/查询输入是独立的观测。未实现网络允许列表或文件系统根目录策略，相关边界判断
 仍为 `unknown`；规范化不代表安全。字节串不按已知文本方言分析。
-详见[固定版本的分析参考](https://github.com/beacon-observability/beacon-python/blob/v1.5.0/beacon-otel/README.md)。
+详见[固定版本的分析参考](https://github.com/beacon-observability/beacon-python/blob/v1.5.1/beacon-otel/README.md)。
 
 ### 无攻击证据发现的导出
 
-1.5.0 默认不向 OpenTelemetry Logs 和证据 JSONL 导出 `no_evidence` 发现。
+1.5.1 默认不向远程接收端和证据 JSONL 导出 `no_evidence` 发现。
 设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` 可恢复导出。`unknown`、
 `suspected` 仍可导出，SBOM 不受影响。过滤发生在入队前，不算导出丢失；内部检测、
 同请求去重和证据升级仍会执行。本地发现快照和 Span 摘要可保留未导出的观测。
@@ -100,6 +94,13 @@ Shell 分析支持简单 POSIX `sh`、`bash`、`dash`、`ksh`、`zsh` 命令、�
 | 环境变量 | 默认值 | 用途 |
 | --- | --- | --- |
 | `BEACON_SECURITY_ENABLED` | `false` | 启用 Security 生命周期和运行时 SBOM。 |
+| `BEACON_SECURITY_EXPORTER_MODE` | `none` | 选择 `http` 或 `grpc` 启用远程导出。 |
+| `BEACON_SECURITY_EXPORTER_ENDPOINT` | 未设置 | 包含 `http://` 或 `https://` 的基础 URL。没有有效端点的信号不会远程导出。 |
+| `BEACON_SECURITY_EXPORTER_HEADERS` | 未设置 | 逗号分隔的 `key=value`，值采用百分号编码。不要将凭据放入 URL。 |
+| `BEACON_SECURITY_EXPORTER_COMPRESSION` | `gzip` | 设为 `none` 关闭压缩。 |
+| `BEACON_SECURITY_EXPORTER_TIMEOUT_MS` | `10000` | 请求超时（毫秒）。 |
+| `BEACON_SECURITY_SBOM_REFRESH_SECONDS` | `300` | 采集间隔（秒）。 |
+| `BEACON_SECURITY_SBOM_RESEND_INTERVAL_SECONDS` | `1800` | 未变化清单重发间隔（秒）。 |
 | `BEACON_SECURITY_PYTHON_INCLUDE` | 空 | 选择参与安全发现采集的应用模块前缀。 |
 | `BEACON_SECURITY_PYTHON_EXCLUDE` | 空 | 排除模块前缀，优先级高于 include。 |
 | `BEACON_SECURITY_FINDINGS_SAMPLE_SECONDS` | `300` | 每个发现的完整证据采样间隔（秒）。 |
@@ -110,12 +111,12 @@ Shell 分析支持简单 POSIX `sh`、`bash`、`dash`、`ksh`、`zsh` 命令、�
 | `BEACON_SECURITY_OUTPUT` | `./beacon-security-output/<instance-id>` | 设置诊断目录。 |
 | `BEACON_SECURITY_EVIDENCE_FILE` | 未设置 | 设置可选的诊断 JSONL 文件。 |
 
-安全发现与 SBOM 记录使用 OpenTelemetry Logs 管道。本地输出是诊断证据，默认保持关闭。
+`BEACON_SECURITY_FINDINGS_EXPORTER_ENABLED` 和 `BEACON_SECURITY_SBOM_EXPORTER_ENABLED` 默认均为 `true`，仍受 `none` 模式限制。可用 `BEACON_SECURITY_FINDINGS_EXPORTER_ENDPOINT` 和 `BEACON_SECURITY_SBOM_EXPORTER_ENDPOINT` 分别覆盖基础端点。HTTP 覆盖地址须包含完整路径，gRPC 地址不能带路径。自定义 CA 使用 `BEACON_SECURITY_EXPORTER_TLS_CA_FILE`，双向 TLS 需同时设置 `BEACON_SECURITY_EXPORTER_TLS_CERT_FILE` 和 `BEACON_SECURITY_EXPORTER_TLS_KEY_FILE`。
 
 ## Kubernetes 与 Gunicorn
 
-在应用镜像中安装 `beacon-otel==1.5.0`，并参考
-[固定版本的 Deployment 示例](https://github.com/beacon-observability/beacon-python/blob/v1.5.0/beacon-otel/examples/kubernetes/deployment.yaml)。
+在应用镜像中安装 `beacon-otel==1.5.1`，并参考
+[固定版本的 Deployment 示例](https://github.com/beacon-observability/beacon-python/blob/v1.5.1/beacon-otel/examples/kubernetes/deployment.yaml)。
 不需要 Security sidecar 或 init container。
 
 Gunicorn 必须在每个 Worker fork 后初始化遥测。请使用该版本提供的

@@ -6,7 +6,7 @@ description: 通过 beacon 命令启动 Python 应用。
 
 # Python 零代码接入
 
-Beacon Python 1.5.0 的零代码流程支持 Python 3.10 至 3.14。请将它安装在应用使用的
+Beacon Python 1.5.1 的零代码流程支持 Python 3.10 至 3.14。请将它安装在应用使用的
 同一个虚拟环境中。
 
 ## 安装
@@ -15,8 +15,14 @@ Beacon Python 1.5.0 的零代码流程支持 Python 3.10 至 3.14。请将它安
 
 ```bash
 # FastAPI；使用 Flask 或 requests 时替换对应 extra
-pip install 'beacon-otel[fastapi]==1.5.0'
+python -m pip install --upgrade 'beacon-otel[fastapi]==1.5.1'
 ```
+
+## 升级到 1.5.1
+
+使用 Security 时，请**先[准备 Wire v1 接收端](../security/python.md#migration)再升级**。仅支持 Logs 的接收端将无法收到安全发现和运行时 SBOM。
+
+升级 [beacon-otel](https://pypi.org/project/beacon-otel/1.5.1/) 时保留原有 extras。使用性能分析时请包含 `profiling`。检查锁文件是否满足核心依赖 `protobuf>=6.33.6,<7` 和 `grpcio>=1.78.0,<2`。OpenTelemetry Core 仍为 `1.45.2`，Contrib 仍为 `0.66b2`。执行 `python -m pip check` 后重启应用。
 
 ## 启动
 
@@ -31,7 +37,7 @@ beacon uvicorn myapp:app
 
 ## 调试与诊断
 
-Beacon Python 1.5.0 的零代码入口没有统一的 SDK 调试日志开关，`OTEL_LOG_LEVEL=debug` 不会自动配置 Python 的 `logging` 级别。需要详细日志时，通过应用已有的日志配置将 `opentelemetry` Logger 设为 `DEBUG` 并配置输出 Handler。
+Beacon Python 1.5.1 的零代码入口没有统一的 SDK 调试日志开关，`OTEL_LOG_LEVEL=debug` 不会自动配置 Python 的 `logging` 级别。需要详细日志时，通过应用已有的日志配置将 `opentelemetry` Logger 设为 `DEBUG` 并配置输出 Handler。
 
 无需修改应用源码的初步诊断，可以在保留 OTLP 导出的同时增加控制台 Span 输出：
 
@@ -47,7 +53,7 @@ OTEL_TRACES_EXPORTER=otlp,console \
 
 ## Profile
 
-Python 可以通过 OTLP（HTTP/protobuf 或 gRPC）导出 Profile，或在本地写入 gzip pprof 文件。参阅 [Python Profile 指南](../profiling/python.md)。
+Python 可以通过 multipart HTTP 上传 pprof 格式的 Profile，或在本地写入 gzip pprof 文件。参阅 [Python Profile 指南](../profiling/python.md)。
 
 ## Security
 
@@ -56,7 +62,7 @@ Python 可以通过 OTLP（HTTP/protobuf 或 gRPC）导出 Profile，或在本�
 
 ## 按需安装探针
 
-按应用需要选择探针，例如 `pip install 'beacon-otel[fastapi,redis,pymysql]==1.5.0'`。
+按应用需要选择探针，例如 `python -m pip install --upgrade 'beacon-otel[fastapi,redis,pymysql]==1.5.1'`。
 `[all]` 安装 51 个支持的 instrumentation 插件，`[all,profiling]` 额外包含 Profiling。
 基础安装保持精简。extras 安装探针插件，不安装应用框架或数据库客户端。
 全部安装会同时应用所有插件的依赖约束，按需选择可减少依赖冲突。
