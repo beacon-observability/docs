@@ -45,7 +45,7 @@ These versions apply to the Beacon releases in the language guides. See those gu
 
 | Language / project | Integration type | Integration | Profiling | Security | Releases |
 | --- | --- | --- | --- | --- | --- |
-| [Java](zero-code/java.md) | Zero-code | Agent: `-javaagent` | [Experimental JFR](profiling/java.md), opt in | [Opt in](security/java.md) | [Releases](https://github.com/beacon-observability/beacon-java/releases) |
+| [Java](zero-code/java.md) | Zero-code | Agent: `-javaagent` | [Experimental JFR](profiling/java.md), opt in | [Opt in](security/java.md) | [v1.5.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.3) |
 | [Python](zero-code/python.md) | Zero-code | Launcher: `beacon` | [Opt in](profiling/python.md) | [Opt in](security/python.md) | [Releases](https://github.com/beacon-observability/beacon-python/releases) |
 | [Node.js](zero-code/nodejs.md) | Zero-code | Preload: `NODE_OPTIONS` | [Opt in](profiling/nodejs.md) | [Opt in](security/nodejs.md) | [Releases](https://github.com/beacon-observability/beacon-nodejs/releases) |
 | [.NET](zero-code/dotnet.md) | Zero-code | Launcher: `beacon-dotnet run` | No supported setup | [Experimental, opt in](security/dotnet.md) | [Releases](https://github.com/beacon-observability/beacon-dotnet/releases) |
@@ -62,4 +62,4 @@ Ruby currently provides a source release with Net::HTTP tracing. Release v1.3.2 
 
 Security is disabled by default. See the [Security guides](security/index.md) for the released Java, Python, Node.js, .NET, PHP, Ruby, and C++ activation and runtime scope.
 
-Java 1.5.1, Python 1.2.4, and Node.js 4.1.2 suppress findings without exploitation evidence by default and provide a switch to include them. See the [Security export policy](security/index.md#finding-export-policy).
+Java 1.5.3, Python 1.2.4, and Node.js 4.1.2 suppress findings without exploitation evidence by default and provide a switch to include them. See the [Security export policy](security/index.md#finding-export-policy).

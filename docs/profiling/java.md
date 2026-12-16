@@ -7,7 +7,7 @@ description: Export Beacon Java JFR profiles to local files or an HTTP receiver.
 
 # Java profiling
 
-This guide uses [Beacon Java v1.5.2](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.2). Profiling is experimental, disabled by default, and requires Java 11 or later with JFR available. Keep using the same `-javaagent` command from the [Java zero-code guide](../zero-code/java.md).
+This guide uses [Beacon Java v1.5.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.3). Profiling is experimental, disabled by default, and requires Java 11 or later with JFR available. Keep using the same `-javaagent` command from the [Java zero-code guide](../zero-code/java.md).
 
 ## Upload over HTTP
 
@@ -15,6 +15,7 @@ Use the compatibility HTTP exporter to send a JFR snapshot and its metadata as `
 
 ```bash
 export OTEL_SERVICE_NAME=my-java-service
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
 export OTEL_PROFILING_ENABLED=true
 export OTEL_PROFILING_EXPORTER=http
 export OTEL_PROFILING_ENDPOINT=http://127.0.0.1:9529/profiling/v1/input
@@ -22,6 +23,10 @@ java -javaagent:./beacon-javaagent.jar -jar app.jar
 ```
 
 Use `http` for multipart JFR uploads; `datakit` remains an alias. The configured receiver must accept `main.jfr` and `event.json` multipart fields. The default snapshot interval is one minute.
+
+## HTTP upgrade to 1.5.3 {#http-migration}
+
+Before upgrading, update receiver mappings from `service`, `env` and `version` to `service.name`, `deployment.environment.name` and `service.version`, respectively. Set `deployment.environment.name` for environment grouping. Merge these attributes with existing resource settings. Restore the previous mappings on rollback.
 
 ## Write JFR files locally
 

@@ -31,7 +31,7 @@ Do not put credentials directly in process arguments or committed files. Inject 
 
 ## Security Wire v1
 
-[Ruby Security 0.4.2](../security/ruby.md) ignores OTLP Logs settings. Set `BEACON_SECURITY_ENABLED=true`, choose `http` or `grpc` for `BEACON_SECURITY_EXPORTER_MODE` (default `none`) and set `BEACON_SECURITY_EXPORTER_ENDPOINT` to a compatible receiver.
+[Java 1.5.3](../security/java.md#migration) and [Ruby Security 0.4.2](../security/ruby.md) ignore OTLP Logs settings. Set `BEACON_SECURITY_ENABLED=true`, choose `http` or `grpc` for `BEACON_SECURITY_EXPORTER_MODE` (default `none`) and set `BEACON_SECURITY_EXPORTER_ENDPOINT` to a compatible receiver.
 
 [C++ 0.1.1](../security/cpp.md) uses the same transport variables. Build with `BEACON_SECURITY=ON` and link `beacon::security`. gRPC also needs `BEACON_SECURITY_GRPC=ON` and HTTP/2 support in libcurl.
 
@@ -43,5 +43,5 @@ Do not put credentials directly in process arguments or committed files. Inject 
 
 .NET 1.1.4 uses the OpenTelemetry Logs pipeline for Security.
 
-Java 1.5.1 Security uses the same Logs export pipeline. Event time and occurrence
+Java 1.5.1–1.5.2 Security uses the same Logs export pipeline. Event time and occurrence
 identity are native metadata; see the [Java log migration](../security/java.md#native-log-output-and-migration).
