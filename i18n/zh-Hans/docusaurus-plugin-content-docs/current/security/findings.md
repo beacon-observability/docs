@@ -20,6 +20,8 @@ PHP 或 .NET 具有相同的分析能力；.NET 已发布范围见 [.NET Securit
 
 [Node.js 4.1.2](nodejs.md#migration) 通过 Security Wire v1 的 `event_id` 保留请求记录标识。
 
+[.NET 1.1.5](dotnet.md#migration) 通过 Security Wire v1 protobuf 发送两类信号。下文的 LogRecord 说明适用于 .NET 1.1.4。
+
 [C++ 0.1.1](cpp.md) 通过 Security Wire v1 发送应用提供的观测。未提供评估时状态为 `unknown`，原因为 `analysis_unavailable`。
 
 [Java 1.5.3](java.md#migration) 使用 Security Wire v1 protobuf，可通过协议中的 `event_id` 识别安全发现事件。下文 Java LogRecord 解码说明仅适用于旧版本。
@@ -27,7 +29,7 @@ PHP 或 .NET 具有相同的分析能力；.NET 已发布范围见 [.NET Securit
 [Ruby Security 0.4.2](ruby.md#migration) 使用 Security Wire v1 protobuf 发送安全发现和 SBOM 快照。下文的 LogRecord 解码步骤适用于旧版 Ruby。
 
 Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 3.1.0、Ruby 1.3.1 / Security 0.4.1
-和 .NET 2.1.0 从 OTel 原生 `time_unix_nano` 读取事件时间，从 LogRecord
+和 .NET 1.1.4 从 OTel 原生 `time_unix_nano` 读取事件时间，从 LogRecord
 `attributes.event_id` 读取请求记录标识。紧凑 v2 Body 仅省略 `observed_at` 与
 `occurrence_id`，解析一次即可读取其余字段。参见 [Java 升级说明](java.md#native-log-output-and-migration)和
 [Python 升级说明](python.md#原生日志输出与升级)。

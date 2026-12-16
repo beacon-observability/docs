@@ -22,6 +22,8 @@ Python versions; it does not imply equivalent analysis in PHP or .NET. See
 
 [Node.js 4.1.2](nodejs.md#migration) preserves the request occurrence ID as wire `event_id` over Security Wire v1.
 
+[.NET 1.1.5](dotnet.md#migration) uses Security Wire v1 protobuf for both signals. The LogRecord instructions below apply to .NET 1.1.4.
+
 [C++ 0.1.1](cpp.md) sends application-supplied observations over Security Wire v1. Without an assessment the status is `unknown` with reason `analysis_unavailable`.
 
 [Java 1.5.3](java.md#migration) uses Security Wire v1 protobuf. Decode findings by wire `event_id`. The Java LogRecord instructions below apply to historical releases only.
@@ -29,7 +31,7 @@ Python versions; it does not imply equivalent analysis in PHP or .NET. See
 [Ruby Security 0.4.2](ruby.md#migration) sends findings and SBOM snapshots over Security Wire v1 protobuf. The LogRecord decoding instructions below apply to earlier Ruby releases.
 
 Java 1.5.1, Python 1.5.0, Node.js 4.1.1, PHP 3.1.0, Ruby 1.3.1 / Security 0.4.1,
-and .NET 2.1.0 read event time from native OTel `time_unix_nano` and occurrence
+and .NET 1.1.4 read event time from native OTel `time_unix_nano` and occurrence
 identity from LogRecord `attributes.event_id`. Their compact v2 Bodies omit only
 `observed_at` and `occurrence_id`; parse it once for all other fields. See the
 [Java migration guide](java.md#native-log-output-and-migration) and

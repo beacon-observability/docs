@@ -37,9 +37,11 @@ Do not put credentials directly in process arguments or committed files. Inject 
 
 [Node.js 4.1.2](../security/nodejs.md#migration) uses the dedicated Security mode, endpoint and `BEACON_SECURITY_EXPORTER_HEADERS`. OTLP Logs settings no longer route findings or inventory.
 
+[.NET 1.1.5](../security/dotnet.md#migration) requires automatic SDK setup and dedicated Security exporter settings. Configure authentication and TLS separately. Security ignores OTLP endpoints and credentials.
+
 ## Security Logs
 
-[.NET Security](../security/dotnet.md) reuses the existing OpenTelemetry Logs provider, resource identity and OTLP configuration. Configure a Logs pipeline at the receiver and use `OTEL_LOGS_EXPORTER=otlp`. Logs-specific endpoint, protocol and header settings override their shared equivalents. Security settings are environment variables; the .NET Security integration does not add YAML or App.config bindings.
+.NET 1.1.4 uses the OpenTelemetry Logs pipeline for Security.
 
 Java 1.5.1–1.5.2 Security uses the same Logs export pipeline. Event time and occurrence
 identity are native metadata; see the [Java log migration](../security/java.md#native-log-output-and-migration).

@@ -46,9 +46,7 @@ description: 排查零代码接入后没有遥测数据的问题。
 - Python 需要通过 `BEACON_SECURITY_PYTHON_INCLUDE` 设置应用模块前缀。Node.js
   需要通过 `BEACON_SECURITY_NODE_INCLUDE` 设置应用源码根目录，并使用 ESM
   `--import` 预加载。
-- [.NET](../security/dotnet.md)：必须启用自动 SDK 初始化。关闭自动 Logs 会阻止
-  Security 的 OTLP 导出，但单独启用的本地输出仍可工作。查询参数来源需经受支持的
-  字符串拼接到达已建模的 sink 才会产生安全发现，并需核对运行时支持范围。
+- [.NET 1.1.5](../security/dotnet.md) 需保持自动 SDK 初始化开启，并检查 Security 模式、端点、请求头和 TLS。无效配置可能停用对应信号，请查看探针警告。开启 Logs 无法恢复交付。
 - 运行时 SBOM 可能先于安全发现产生。请生成一条经过已建模 source 和 sink 的实际请求；
   仅启动应用不会产生安全发现。
 - Java 1.5.3、Python 1.2.4、Node.js 4.1.2 默认不导出 `attack_evidence.status=no_evidence` 的安全发现，这不表示采集失败。按需设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true`；参阅[导出策略](../security/index.md#finding-export-policy)。
@@ -62,9 +60,9 @@ description: 排查零代码接入后没有遥测数据的问题。
 - [Java 1.5.3](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/EarlyInitAgentConfig.java)
 - [Python 1.2.4](https://github.com/beacon-observability/beacon-python/blob/v1.2.4/beacon-otel/src/beacon_otel/cli.py)
 - [Node.js 4.1.2](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.2/packages/nodejs/README.md)
-- [.NET 1.1.4](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.4/docs/config.md#internal-logs)
+- [.NET 1.1.5](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.5/docs/config.md#internal-logs)
 - [PHP 3.1.0](https://github.com/beacon-observability/beacon-php/blob/v3.1.0/docs/standalone.md)
 
-Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 3.1.0、Ruby 1.3.1 和 .NET 2.1.0 Security 的 Body 不再包含 `message`、`observed_at` 或
+Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 3.1.0、Ruby 1.3.1 和 .NET 1.1.4 Security 的 Body 不再包含 `message`、`observed_at` 或
 `occurrence_id`，这是预期行为：读取原生时间戳与 LogRecord `event_id`，并解析一次
 Body。历史 SIEM 记录仍需原解码器，参见 [Java 升级说明](../security/java.md#native-log-output-and-migration)与 [Python 升级说明](../security/python.md#原生日志输出与升级)。
