@@ -35,6 +35,29 @@ beacon uvicorn myapp:app
 
 将 `uvicorn myapp:app` 替换为应用原有启动命令。可用 `beacon --version` 检查当前生效的版本。
 
+## 容器镜像
+
+[正式镜像](https://github.com/beacon-observability/beacon-python/actions/runs/49714433419) 使用 Debian Bookworm（glibc）和标准 GIL 的 CPython 3.13。Linux `amd64` 与 `arm64` 共用同一标签。可用以下命令检查启动器版本。
+
+```bash
+docker run --rm ghcr.io/beacon-observability/beacon-python:1.5.1 beacon --version
+```
+
+镜像预装 Requests 探针和性能分析组件。Profiling 与 Security 默认关闭。应用及其依赖需自行提供。以下示例在包含 `app.py` 和 `requirements.txt` 的目录中构建，通过固定多架构索引摘要确保部署使用同一版本。
+
+```dockerfile
+FROM ghcr.io/beacon-observability/beacon-python:1.5.1@sha256:6b518a0724acf1aef19243e001538518a0da2fc88c49c0cb03a047c1c37341be
+USER root
+WORKDIR /srv/app
+COPY requirements.txt .
+RUN /opt/beacon-python/bin/pip install --no-cache-dir -r requirements.txt && /opt/beacon-python/bin/pip check
+COPY app.py .
+USER 65532:65532
+CMD ["beacon", "python", "app.py"]
+```
+
+使用其他框架时，请在依赖文件中加入对应的探针 extra，保留固定的 Beacon 和 OpenTelemetry 版本。运行时传入 `OTEL_SERVICE_NAME` 和容器内可达的接收端地址。请在此镜像中使用内置虚拟环境，不支持将其复制到其他运行环境或将此镜像用作初始化容器。
+
 ## 调试与诊断
 
 Beacon Python 1.5.1 的零代码入口没有统一的 SDK 调试日志开关，`OTEL_LOG_LEVEL=debug` 不会自动配置 Python 的 `logging` 级别。需要详细日志时，通过应用已有的日志配置将 `opentelemetry` Logger 设为 `DEBUG` 并配置输出 Handler。

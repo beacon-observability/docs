@@ -35,6 +35,29 @@ beacon uvicorn myapp:app
 
 Replace `uvicorn myapp:app` with the application's existing command. `beacon --version` verifies which distribution is active.
 
+## Container image
+
+The [published image](https://github.com/beacon-observability/beacon-python/actions/runs/49714433419) uses standard-GIL CPython 3.13 on Debian Bookworm (glibc). One tag covers Linux `amd64` and `arm64`. Check the launcher version:
+
+```bash
+docker run --rm ghcr.io/beacon-observability/beacon-python:1.5.1 beacon --version
+```
+
+The image includes Requests instrumentation and the profiler. Profiling and Security default to off. Supply your own application and dependencies. For example, build from a directory containing `app.py` and `requirements.txt`. Pin the multi-platform index for reproducible deployments.
+
+```dockerfile
+FROM ghcr.io/beacon-observability/beacon-python:1.5.1@sha256:6b518a0724acf1aef19243e001538518a0da2fc88c49c0cb03a047c1c37341be
+USER root
+WORKDIR /srv/app
+COPY requirements.txt .
+RUN /opt/beacon-python/bin/pip install --no-cache-dir -r requirements.txt && /opt/beacon-python/bin/pip check
+COPY app.py .
+USER 65532:65532
+CMD ["beacon", "python", "app.py"]
+```
+
+For other frameworks, add the matching instrumentation extra to your requirements and preserve the pinned Beacon and OpenTelemetry versions. Pass `OTEL_SERVICE_NAME` and a receiver address reachable from the container at runtime. Keep the bundled virtual environment in this image. Copying it into another runtime or using the image as an init container is unsupported.
+
 ## Debugging and diagnostics
 
 The Beacon Python 1.5.1 zero-code entry point does not provide a unified SDK debug-log switch. `OTEL_LOG_LEVEL=debug` does not automatically configure Python `logging` levels. For detailed logs, use the application's existing logging configuration to set the `opentelemetry` logger to `DEBUG` and attach an output handler.
