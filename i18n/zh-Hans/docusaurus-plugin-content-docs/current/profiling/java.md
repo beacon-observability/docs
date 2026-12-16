@@ -7,7 +7,7 @@ description: 将 Beacon Java JFR Profile 写入本地文件或发送到 HTTP 接
 
 # Java Profile
 
-本指南使用 [Beacon Java v1.5.2](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.2)。Java Profile 是实验能力，默认关闭，需要 Java 11 或更高版本且运行时支持 JFR。应用仍使用 [Java 零代码指南](../zero-code/java.md)中的同一个 `-javaagent` 命令。
+本指南使用 [Beacon Java v1.5.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.3)。Java Profile 是实验能力，默认关闭，需要 Java 11 或更高版本且运行时支持 JFR。应用仍使用 [Java 零代码指南](../zero-code/java.md)中的同一个 `-javaagent` 命令。
 
 ## 通过 HTTP 上传
 
@@ -15,6 +15,7 @@ description: 将 Beacon Java JFR Profile 写入本地文件或发送到 HTTP 接
 
 ```bash
 export OTEL_SERVICE_NAME=my-java-service
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
 export OTEL_PROFILING_ENABLED=true
 export OTEL_PROFILING_EXPORTER=http
 export OTEL_PROFILING_ENDPOINT=http://127.0.0.1:9529/profiling/v1/input
@@ -22,6 +23,10 @@ java -javaagent:./beacon-javaagent.jar -jar app.jar
 ```
 
 推荐使用 `http`，`datakit` 继续作为兼容别名。接收端必须支持 `main.jfr` 和 `event.json` 两个 multipart 字段。默认快照周期为一分钟。
+
+## 升级到 1.5.3 的 HTTP 配置 {#http-migration}
+
+升级前，请在接收端将 `service`、`env` 和 `version` 分别改映射到 `service.name`、`deployment.environment.name` 和 `service.version`。按环境分组时需设置 `deployment.environment.name`。将示例属性合并到已有资源配置中。回滚时恢复旧映射。
 
 ## 写入本地 JFR 文件
 

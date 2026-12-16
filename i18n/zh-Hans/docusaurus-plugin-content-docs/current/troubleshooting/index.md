@@ -28,15 +28,18 @@ description: 排查零代码接入后没有遥测数据的问题。
 
 这些日志用于排查探针自身的问题，与 `OTEL_LOGS_EXPORTER` 控制的遥测日志导出分别配置。先保留原服务名、OTLP 地址和加载方式，再临时开启诊断，复现一次后恢复原启动配置。分享日志前移除认证信息及请求中的敏感内容。
 
+若缺少 [Java 数据库别名](../zero-code/java.md#db-alias)，请查看启动时无效及冲突规则的计数，检查匹配的客户端 Span 上是否存在 `db.system.alias`，再核对界面分组。
+
 ## 没有 Profile 数据
 
-- Java：检查 JDK 11+、`OTEL_PROFILING_ENABLED=true` 和导出器。`file` 需要可写目录；`http` 需要接受 multipart JFR 上传的接收端，参见 [Java Profiling](../profiling/java.md)。
+- Java：检查 JDK 11+、`OTEL_PROFILING_ENABLED=true` 和导出器。`file` 需要可写目录；`http` 需要接受 multipart JFR 上传的接收端，1.5.3 还需核对[新资源字段](../profiling/java.md#http-migration)，参见 [Java Profiling](../profiling/java.md)。
 - Python 和 Node.js：确认已设置 `OTEL_PROFILING_ENABLED=true`、上传地址正确，且进程存活时间超过导出周期。
 - 不要把 Profile 数据发送到 OTLP Trace 地址；接收端必须支持对应语言文档所述的 JFR multipart、OTLP Profiles 或 pprof 上传格式。
 
 ## 没有 Security 数据
 
 - 确认 `BEACON_SECURITY_ENABLED=true`。使用 Logs 的版本还需检查 OTLP Logs 导出器。
+- [Java 1.5.3](../security/java.md#migration) 需要 Wire v1 接收端。单独检查 `BEACON_SECURITY_EXPORTER_MODE` 和 `BEACON_SECURITY_EXPORTER_ENDPOINT`，Logs 配置不生效。分别检查 `security.remote.*` 和 `sbom.remote.*` 计数器。未变化的清单默认间隔 1,800 秒重发。
 - [Ruby Security 0.4.2](../security/ruby.md) 需检查 Security Wire v1 接收端、模式和地址。`none` 模式关闭远程导出。通过 `security.stats.snapshot` 和后端 ID 分别验证安全发现和 SBOM。
 - [C++](../security/cpp.md) 请检查构建选项、显式 `Report` 调用和 `Inspect()` 计数。远程模式默认为 `none`。C++ 不写入诊断载荷文件。
 - [Node.js 4.1.2](../security/nodejs.md#migration) 需检查独立的导出模式、接收端和请求头。开启 Logs 导出器不能覆盖 `none` 模式。
@@ -48,7 +51,7 @@ description: 排查零代码接入后没有遥测数据的问题。
   字符串拼接到达已建模的 sink 才会产生安全发现，并需核对运行时支持范围。
 - 运行时 SBOM 可能先于安全发现产生。请生成一条经过已建模 source 和 sink 的实际请求；
   仅启动应用不会产生安全发现。
-- Java 1.5.1、Python 1.2.4、Node.js 4.1.2 默认不导出 `attack_evidence.status=no_evidence` 的安全发现，这不表示采集失败。按需设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true`；参阅[导出策略](../security/index.md#finding-export-policy)。
+- Java 1.5.3、Python 1.2.4、Node.js 4.1.2 默认不导出 `attack_evidence.status=no_evidence` 的安全发现，这不表示采集失败。按需设置 `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true`；参阅[导出策略](../security/index.md#finding-export-policy)。
 - 除非设置 `BEACON_SECURITY_LOCAL_OUTPUT_ENABLED=true`，否则本地诊断文件始终关闭。
   没有本地文件并不代表远程导出失败。
 
@@ -56,7 +59,7 @@ description: 排查零代码接入后没有遥测数据的问题。
 
 ## 参数依据
 
-- [Java 1.5.1](https://github.com/beacon-observability/beacon-java/blob/v1.5.1/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/EarlyInitAgentConfig.java)
+- [Java 1.5.3](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/EarlyInitAgentConfig.java)
 - [Python 1.2.4](https://github.com/beacon-observability/beacon-python/blob/v1.2.4/beacon-otel/src/beacon_otel/cli.py)
 - [Node.js 4.1.2](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.2/packages/nodejs/README.md)
 - [.NET 1.1.4](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.4/docs/config.md#internal-logs)

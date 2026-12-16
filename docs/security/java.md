@@ -7,31 +7,33 @@ description: Enable Beacon Security in the complete Beacon Java Agent.
 
 # Java Security
 
-This guide uses Beacon Java 1.5.2. Security has been embedded in the complete
+This guide uses Beacon Java 1.5.3. Security has been embedded in the complete
 Agent JAR since 1.1.0. Keep the same `-javaagent` setup from the [Java zero-code guide](../zero-code/java.md); there
 is no separate Security JAR to install or version.
 
-## Enable Security
+## Migrate from OTLP Logs {#migration}
 
-Before enabling Security, download the complete Agent JAR from the
-[1.5.2 Release](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.2)
-and name it `beacon-javaagent.jar`.
+Security is off by default. Before upgrading, verify that the receiver accepts [Security Wire v1](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/extensions/security/WIRE-PROTOCOL.md) (`beacon-security-proto-v1`). Findings and runtime SBOM snapshots no longer use OTLP Logs. There is no dual write or fallback. Application traces, metrics and logs keep their existing settings.
 
 ```bash
 export BEACON_SECURITY_ENABLED=true
 export OTEL_SERVICE_NAME=orders
-export OTEL_RESOURCE_ATTRIBUTES=service.namespace=shop
-export OTEL_LOGS_EXPORTER=otlp
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+export BEACON_SECURITY_EXPORTER_MODE=http
+export BEACON_SECURITY_EXPORTER_ENDPOINT=http://127.0.0.1:9529
 java -javaagent:./beacon-javaagent.jar -jar orders.jar
 ```
 
-The Agent exports findings and runtime dependency inventories through
-OpenTelemetry Logs. Local CycloneDX files require explicit diagnostic output.
-Security is disabled by default. Findings are modeled runtime observations or candidate risks rather than confirmed vulnerabilities.
+The default mode `none` disables remote export. Signals without an endpoint stay local. HTTP/protobuf appends `/v1/security/findings` and `/v1/security/sbom/snapshots` to the base URL. For gRPC use `grpc` and an endpoint without an RPC path, such as `http://127.0.0.1:4317`. The Agent shares its isolated OkHttp engine for both transports, with TLS/mTLS, gzip and bounded retries.
 
-## Native log output and migration
+If the receiver still requires Logs, keep or restore [v1.5.2](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.2) with its Logs settings and previous HTTP profiling mappings.
+
+## Runtime SBOM
+
+With Security enabled, the Agent collects every 300 seconds by default. It sends the first complete snapshot and changes, then resends unchanged inventories after 1,800 seconds by default. Allow for the collection delay and `otel.instrumentation.beacon-security.sbom.resend-interval-seconds` before reporting stale data. Validate all parts by collection ID and full inventory hash before replacing the last complete inventory.
+
+Local evidence, ledger and compact CycloneDX JSON remain diagnostic options. Set `OTEL_INSTRUMENTATION_BEACON_SECURITY_SBOM_LOCAL_OUTPUT_MODE=package` to omit locations and repeated lifecycle properties from local CycloneDX output.
+
+## Historical 1.5.1–1.5.2 Logs {#native-log-output-and-migration}
 
 [Java 1.5.1](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.1)
 exports one compact, single-line JSON object directly as the OTel LogRecord Body.
@@ -109,16 +111,19 @@ argument risks remain possible.
 Analysis is limited to 8,192 UTF-16 code units and 64 exact taint ranges.
 Unsupported inputs, imprecise ranges, and exhausted budgets retain uncertainty.
 There is no exploit replay, network probing, JDBC metadata lookup, or filesystem
-resolution. Java 1.5.2 has no network allowlist or filesystem-root policy;
+resolution. Java 1.5.3 has no network allowlist or filesystem-root policy;
 boundary-dependent SSRF, executable-selection, and path judgments remain
 `unknown`. Normalization does not establish safety. See the
-[released analysis reference](https://github.com/beacon-observability/beacon-java/blob/v1.5.2/extensions/security/README.md#analysis-support-and-limits).
+[released analysis reference](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/extensions/security/README.md#analysis-support-and-limits).
 
 ## Configuration reference
 
 | Environment variable | Default | Purpose |
 | --- | --- | --- |
 | `BEACON_SECURITY_ENABLED` | `false` | Enables the Security lifecycle and runtime observation. |
+| `BEACON_SECURITY_EXPORTER_MODE` | `none` | Select `http` or `grpc` for remote delivery. |
+| `BEACON_SECURITY_EXPORTER_ENDPOINT` | Unset | HTTP base URL or gRPC endpoint. |
+| `BEACON_SECURITY_EXPORTER_HEADERS` | Unset | Comma-separated headers for Security requests. |
 | `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED` | `false` | Exports findings classified as `attack_evidence.status=no_evidence` when set to `true`. |
 | `BEACON_SECURITY_SBOM_ENABLED` | `true` | Collects runtime SBOM while Security is enabled. |
 | `BEACON_SECURITY_LOCAL_OUTPUT_ENABLED` | `false` | Enables process-local diagnostic snapshots. |
@@ -127,19 +132,19 @@ boundary-dependent SSRF, executable-selection, and path judgments remain
 | `BEACON_SECURITY_ANALYSIS_SQL_DIALECT` | `unknown` | Set to `ansi` for the supported SQL lexical subset. |
 | `BEACON_SECURITY_EVIDENCE_FILE` | Unset | Sets an optional diagnostic JSONL file. |
 
-Normal OpenTelemetry variables configure resource identity, transport, and
-authentication. Local output is for diagnosis only and is not durable or
-cluster-wide delivery.
+The SDK Resource supplies service identity. Use Security exporter settings for transport and authentication. Local diagnostics do not confirm remote storage.
 
 ## Finding export policy
 
-Findings classified as `attack_evidence.status=no_evidence` are not exported by default. `unknown`, `suspected`, and SBOM records remain eligible for export. Set `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` to restore the previous behavior. The switch controls OpenTelemetry Logs and evidence JSONL; internal detection, local finding snapshots, span summaries, and same-request evidence upgrades remain available. See the [shared export policy](index.md#finding-export-policy).
+Findings classified as `attack_evidence.status=no_evidence` are not exported by default. `unknown`, `suspected`, and SBOM records remain eligible for export. Set `BEACON_SECURITY_EXPORT_NO_EVIDENCE_ENABLED=true` to restore the previous behavior. The switch controls Wire export and evidence JSONL; internal detection, local finding snapshots, span summaries, and same-request evidence upgrades remain available. See the [shared export policy](index.md#finding-export-policy).
 
 Java also accepts `-Dbeacon.security.export.no-evidence.enabled=true`; put the JVM option before `-jar`.
 
 ## Kubernetes
 
-Place the released 1.5.2 Agent JAR in the application image or a mounted volume and load it with `JAVA_TOOL_OPTIONS=-javaagent:/path/to/beacon-javaagent.jar`. Container images are published separately; deploy an image whose JAR version and digest match your chosen release. Keep local output disabled for normal workloads.
+Use the [Agent image](../zero-code/java.md#container) in a multi-stage build or copy `/javaagent.jar` into a shared volume with an init container.
+
+If the JAR is at `/opt/beacon/javaagent.jar` in the application container, append `-javaagent:/opt/beacon/javaagent.jar` to its `JAVA_TOOL_OPTIONS`. Keep local output disabled for normal workloads.
 
 Remove `BEACON_SECURITY_ENABLED` or set it to `false` to disable Security while
 leaving normal zero-code telemetry active.
