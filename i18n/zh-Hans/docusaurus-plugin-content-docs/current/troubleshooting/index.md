@@ -30,6 +30,10 @@ description: 排查零代码接入后没有遥测数据的问题。
 
 若缺少 [Java 数据库别名](../zero-code/java.md#db-alias)，请查看启动时无效及冲突规则的计数，检查匹配的客户端 Span 上是否存在 `db.system.alias`，再核对界面分组。
 
+## Ruby SQL 注释中没有 traceparent
+
+检查应用锁文件，确保 SQL 处理库和驱动插桩库都来自[同一份 Ruby 源码](../ruby.md#dbm)。设置 `BEACON_DBM_PROPAGATION_MODE=full` 后重启，在隔离的测试库中直接执行 `SELECT 1`。检查数据库收到的 SQL。预编译语句或缺少有效数据库客户端 Span 的查询只能携带静态信息。
+
 ## 没有 Profile 数据
 
 - Java：检查 JDK 11+、`OTEL_PROFILING_ENABLED=true` 和导出器。`file` 需要可写目录；`http` 需要接受 multipart JFR 上传的接收端，1.5.3 还需核对[新资源字段](../profiling/java.md#http-migration)，参见 [Java Profiling](../profiling/java.md)。
