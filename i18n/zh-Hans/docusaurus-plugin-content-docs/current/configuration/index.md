@@ -37,7 +37,7 @@ export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
 
 [Node.js 4.1.2](../security/nodejs.md#migration) 使用独立的 Security 模式、端点和 `BEACON_SECURITY_EXPORTER_HEADERS`。OTLP Logs 配置不再用于发送安全发现和清单。
 
-[.NET 1.1.5](../security/dotnet.md#migration) 需要自动 SDK 初始化和独立的 Security 导出配置。请单独配置认证和 TLS。Security 不继承 OTLP 端点和凭据。
+[.NET 1.1.6](../security/dotnet.md#migration) 需要自动 SDK 初始化和独立的 Security 导出配置。请单独配置认证和 TLS。Security 不继承 OTLP 端点和凭据。
 
 ## Security Logs
 

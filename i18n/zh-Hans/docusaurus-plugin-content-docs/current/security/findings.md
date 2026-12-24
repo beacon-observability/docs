@@ -24,7 +24,7 @@ PHP 或 .NET 具有相同的分析能力；.NET 已发布范围见 [.NET Securit
 
 [Node.js 4.1.2](nodejs.md#migration) 通过 Security Wire v1 的 `event_id` 保留请求记录标识。
 
-[.NET 1.1.5](dotnet.md#migration) 通过 Security Wire v1 protobuf 发送两类信号。下文的 LogRecord 说明适用于 .NET 1.1.4。
+[.NET 1.1.6](dotnet.md#migration) 通过 Security Wire v1 protobuf 发送两类信号。下文的 LogRecord 说明适用于 .NET 1.1.4。
 
 [C++ 0.1.1](cpp.md) 通过 Security Wire v1 发送应用提供的观测。未提供评估时状态为 `unknown`，原因为 `analysis_unavailable`。
 

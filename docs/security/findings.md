@@ -26,7 +26,7 @@ Python versions; it does not imply equivalent analysis in PHP or .NET. See
 
 [Node.js 4.1.2](nodejs.md#migration) preserves the request occurrence ID as wire `event_id` over Security Wire v1.
 
-[.NET 1.1.5](dotnet.md#migration) uses Security Wire v1 protobuf for both signals. The LogRecord instructions below apply to .NET 1.1.4.
+[.NET 1.1.6](dotnet.md#migration) uses Security Wire v1 protobuf for both signals. The LogRecord instructions below apply to .NET 1.1.4.
 
 [C++ 0.1.1](cpp.md) sends application-supplied observations over Security Wire v1. Without an assessment the status is `unknown` with reason `analysis_unavailable`.
 
