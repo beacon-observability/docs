@@ -7,11 +7,11 @@ description: 在已发布的 Beacon PHP Agent 中启用实验性 Security 与运
 
 # PHP Security
 
-Beacon PHP 1.3.3 已在正常 Agent 运行时中包含实验性 Security。它默认关闭，与 [PHP 零代码接入](../zero-code/php.md) 共用原生扩展和安装生命周期。
+Beacon PHP 1.3.4 已在正常 Agent 运行时中包含实验性 Security。它默认关闭，与 [PHP 零代码接入](../zero-code/php.md) 共用原生扩展和安装生命周期。
 
 ## 从 Logs 迁移 {#migration}
 
-[升级到 1.3.3](../zero-code/php.md) 前，请准备 Security Wire v1 HTTP/protobuf 接收端。对新版流量停用 Security LogRecord 解析器。Security 不双写，也不会回退到 OTLP Logs。普通日志和本地诊断 JSONL 的格式保持不变。
+[升级到 1.3.4](../zero-code/php.md) 前，请准备 Security Wire v1 HTTP/protobuf 接收端。对新版流量停用 Security LogRecord 解析器。Security 不双写，也不会回退到 OTLP Logs。普通日志和本地诊断 JSONL 的格式保持不变。
 
 HTTP 需要支持异步 DNS 的 PHP `ext-curl`。此版本不支持 gRPC。Security 默认关闭，启用后远程导出仍默认为 `none`。在 CLI 中替换示例基础地址后运行以下命令。
 
@@ -48,4 +48,4 @@ Beacon 会分别追加 `/v1/security/findings` 和 `/v1/security/sbom/snapshots`
 
 首次同步采集，在选定 Hook 和显式进度调用时检查刷新时间，退出时再次采集。首次清单、依赖变化和到期重发时上报。接收端应在收齐全部分片后再替换清单。扫描失败时保留上一次完整快照。
 
-使用 `--disable-security` 并移除应用覆盖配置即可关闭采集。详见 [1.3.3 Security 参考](https://github.com/beacon-observability/beacon-php/blob/v1.3.3/docs/security.md#migration-and-rollback)。
+使用 `--disable-security` 并移除应用覆盖配置即可关闭采集。详见 [1.3.4 Security 参考](https://github.com/beacon-observability/beacon-php/blob/v1.3.4/docs/security.md#migration-and-rollback)。
