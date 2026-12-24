@@ -31,7 +31,7 @@ Do not put credentials directly in process arguments or committed files. Inject 
 
 ## Security Wire v1
 
-[Java 1.5.3](../security/java.md#migration) and [Ruby Security 0.4.2](../security/ruby.md) ignore OTLP Logs settings. Set `BEACON_SECURITY_ENABLED=true`, choose `http` or `grpc` for `BEACON_SECURITY_EXPORTER_MODE` (default `none`) and set `BEACON_SECURITY_EXPORTER_ENDPOINT` to a compatible receiver.
+[Java 1.5.4](../security/java.md#migration) and [Ruby Security 0.4.2](../security/ruby.md) ignore OTLP Logs settings. Set `BEACON_SECURITY_ENABLED=true`, choose `http` or `grpc` for `BEACON_SECURITY_EXPORTER_MODE` (default `none`) and set `BEACON_SECURITY_EXPORTER_ENDPOINT` to a compatible receiver.
 
 [C++ 0.1.1](../security/cpp.md) uses the same transport variables. Build with `BEACON_SECURITY=ON` and link `beacon::security`. gRPC also needs `BEACON_SECURITY_GRPC=ON` and HTTP/2 support in libcurl.
 
