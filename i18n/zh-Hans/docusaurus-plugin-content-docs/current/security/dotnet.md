@@ -7,7 +7,7 @@ description: 在 Beacon .NET 中启用实验性 Security 与运行时程序集�
 
 # .NET Security
 
-[Beacon .NET 1.1.5](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.5) 在现有零代码软件包中包含实验性 Security。它默认关闭，沿用常规的 [`beacon-dotnet run` 启动器](../zero-code/dotnet.md)。
+[Beacon .NET 1.1.6](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.6) 在现有零代码软件包中包含实验性 Security。它默认关闭，沿用常规的 [`beacon-dotnet run` 启动器](../zero-code/dotnet.md)。
 
 ## 启用与验证
 
@@ -47,7 +47,7 @@ HTTP 在基础 URL 后追加 `/v1/security/findings` 和 `/v1/security/sbom/snap
 
 ## 覆盖范围与兼容性
 
-[Security CI](https://github.com/beacon-observability/beacon-dotnet/actions/runs/49568607387) 覆盖 Linux glibc x64、Windows x64 和 macOS ARM64 上的 CoreCLR .NET 10 和 11。[Wire 本地测试](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.5/beacon/security/VALIDATION.md)使用 Linux x64。其他平台提供下载包不代表通过相同验证。.NET Framework 的传输仅限使用系统信任的 HTTP，其运行时 Hook、跨 AppDomain 标识以及原生 AOT 均不在验证范围内。
+[Security CI](https://github.com/beacon-observability/beacon-dotnet/actions/runs/49568607387) 覆盖 Linux glibc x64、Windows x64 和 macOS ARM64 上的 CoreCLR .NET 10 和 11。[Wire 本地测试](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.6/beacon/security/VALIDATION.md)使用 Linux x64。其他平台提供下载包不代表通过相同验证。.NET Framework 的传输仅限使用系统信任的 HTTP，其运行时 Hook、跨 AppDomain 标识以及原生 AOT 均不在验证范围内。
 
 模型按字符串对象标识跟踪 ASP.NET Core 查询参数值，并支持经过双字符串、三字符串和四字符串 `String.Concat` 重载的传播。受支持的敏感调用包括 `File.ReadAllText(string)` 文件读取、ADO.NET 文本命令模板、异步 HTTP 目标和 `Process.Start` 调用。绑定的 SQL 参数值不会污染常量命令模板。
 
@@ -61,10 +61,10 @@ HTTP 在基础 URL 后追加 `/v1/security/findings` 和 `/v1/security/sbom/snap
 
 本地写入异步执行且有容量限制。过载或文件系统错误可能丢失诊断数据，Security Wire 导出仍独立继续。这些文件不提供持久历史或多进程聚合，旧进程目录也不会自动删除。诊断结束后将本地输出恢复为 `false`，并单独管理保留的文件。
 
-已建模调用、请求预算和合约来源请参阅[版本化 Security 参考](https://github.com/beacon-observability/beacon-dotnet/tree/v1.1.5/beacon/security)，版本说明与限制请参阅[发布说明](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.5)。
+已建模调用、请求预算和合约来源请参阅[版本化 Security 参考](https://github.com/beacon-observability/beacon-dotnet/tree/v1.1.6/beacon/security)，版本说明与限制请参阅[发布说明](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.6)。
 
 ## 从 Logs 迁移 {#migration}
 
-替换 1.1.4 前先部署 [Wire v1 接收端](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.5/beacon/security/WIRE-PROTOCOL.md)，单独配置 Security 请求头和 TLS。现代 .NET 可通过 `BEACON_SECURITY_EXPORTER_TLS_CA_FILE` 指定自定义 PEM 根证书。使用 mTLS 时配对设置 `BEACON_SECURITY_EXPORTER_TLS_CERT_FILE` 和 `BEACON_SECURITY_EXPORTER_TLS_KEY_FILE`。请勿在 URL 中放置凭据。
+替换 1.1.4 前先部署 [Wire v1 接收端](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.6/beacon/security/WIRE-PROTOCOL.md)，单独配置 Security 请求头和 TLS。现代 .NET 可通过 `BEACON_SECURITY_EXPORTER_TLS_CA_FILE` 指定自定义 PEM 根证书。使用 mTLS 时配对设置 `BEACON_SECURITY_EXPORTER_TLS_CERT_FILE` 和 `BEACON_SECURITY_EXPORTER_TLS_KEY_FILE`。请勿在 URL 中放置凭据。
 
 Security 复用 SDK 资源标识，不继承 OTLP 端点或凭据，不回退到 Logs，也不双写。常规遥测沿用现有配置。本地诊断保留 schema 2 和 fingerprint v1。将模式设为 `none` 并重启，可停止远程导出并保留已启用的本地诊断。若需恢复通过 Logs 发送 Security 数据，请重新安装 [1.1.4](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.4)，恢复原 Logs 配置和消费者，重启后验证两类信号。

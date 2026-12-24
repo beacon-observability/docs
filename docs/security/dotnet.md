@@ -7,7 +7,7 @@ description: Enable experimental Security and runtime assembly inventory in Beac
 
 # .NET Security
 
-[Beacon .NET 1.1.5](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.5) includes experimental Security in the existing zero-code package. It is disabled by default and uses the normal [`beacon-dotnet run` launcher](../zero-code/dotnet.md).
+[Beacon .NET 1.1.6](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.6) includes experimental Security in the existing zero-code package. It is disabled by default and uses the normal [`beacon-dotnet run` launcher](../zero-code/dotnet.md).
 
 ## Enable and verify
 
@@ -57,7 +57,7 @@ These are environment-variable bindings. Setting an output path alone does not e
 
 ## Coverage and compatibility
 
-[Security CI](https://github.com/beacon-observability/beacon-dotnet/actions/runs/49568607387) covers CoreCLR .NET 10 and 11 on Linux glibc x64, Windows x64 and macOS ARM64. The [local Wire tests](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.5/beacon/security/VALIDATION.md) used Linux x64. Package availability does not extend this coverage. The .NET Framework transport is limited to HTTP with system trust. Its runtime hooks, cross-AppDomain identity and native AOT remain outside this validation scope.
+[Security CI](https://github.com/beacon-observability/beacon-dotnet/actions/runs/49568607387) covers CoreCLR .NET 10 and 11 on Linux glibc x64, Windows x64 and macOS ARM64. The [local Wire tests](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.6/beacon/security/VALIDATION.md) used Linux x64. Package availability does not extend this coverage. The .NET Framework transport is limited to HTTP with system trust. Its runtime hooks, cross-AppDomain identity and native AOT remain outside this validation scope.
 
 The model tracks ASP.NET Core query values by string identity through the two-, three- and four-string `String.Concat` overloads. Supported sensitive calls observe file reads through `File.ReadAllText(string)`, ADO.NET text-command templates, asynchronous HTTP destinations and `Process.Start` invocations. Bound SQL parameter values do not taint a constant command template.
 
@@ -71,11 +71,11 @@ Enable `BEACON_SECURITY_LOCAL_OUTPUT_ENABLED=true` separately when local snapsho
 
 Local writing is asynchronous and bounded. Overload or filesystem failure can lose diagnostics while Security Wire export continues independently. Files are neither a durable history nor a multi-process aggregation mechanism, and old process directories are not automatically removed. Return local output to `false` after diagnosis and manage retained files separately.
 
-See the [versioned Security reference](https://github.com/beacon-observability/beacon-dotnet/tree/v1.1.5/beacon/security) for modeled calls, request budgets and contract provenance, and the [release notes](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.5) for release support and limitations.
+See the [versioned Security reference](https://github.com/beacon-observability/beacon-dotnet/tree/v1.1.6/beacon/security) for modeled calls, request budgets and contract provenance, and the [release notes](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.6) for release support and limitations.
 
 ## Migrate from Logs {#migration}
 
-Before replacing 1.1.4, deploy a [Wire v1 receiver](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.5/beacon/security/WIRE-PROTOCOL.md) and configure Security headers and TLS independently. On modern .NET, use `BEACON_SECURITY_EXPORTER_TLS_CA_FILE` for custom PEM roots and pair `BEACON_SECURITY_EXPORTER_TLS_CERT_FILE` with `BEACON_SECURITY_EXPORTER_TLS_KEY_FILE` for mTLS. Keep credentials out of URLs.
+Before replacing 1.1.4, deploy a [Wire v1 receiver](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.6/beacon/security/WIRE-PROTOCOL.md) and configure Security headers and TLS independently. On modern .NET, use `BEACON_SECURITY_EXPORTER_TLS_CA_FILE` for custom PEM roots and pair `BEACON_SECURITY_EXPORTER_TLS_CERT_FILE` with `BEACON_SECURITY_EXPORTER_TLS_KEY_FILE` for mTLS. Keep credentials out of URLs.
 
 Security shares SDK resource identity but never inherits OTLP endpoints or credentials.
 There is no Logs fallback or dual writing. Ordinary telemetry keeps its existing settings.

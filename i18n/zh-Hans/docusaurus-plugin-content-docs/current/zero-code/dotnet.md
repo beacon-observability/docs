@@ -6,7 +6,7 @@ description: 使用 beacon-dotnet 启动未修改的 .NET 应用。
 
 # .NET 零代码接入
 
-Beacon .NET 1.1.5 提供原生安装包和跨平台 `beacon-dotnet` 命令。以下示例适用于 x64 Debian 或 Ubuntu；其他系统与架构请在[发布页面](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.5)选择对应安装包。
+Beacon .NET 1.1.6 提供原生安装包和跨平台 `beacon-dotnet` 命令。以下示例适用于 x64 Debian 或 Ubuntu；其他系统与架构请在[发布页面](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.6)选择对应安装包。
 
 该版本采用 [OpenTelemetry .NET Automatic Instrumentation v1.20.0](https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/tag/v1.20.0)。Beacon 安装包使用独立的发布版本号。
 
@@ -27,8 +27,8 @@ Security 的系统与架构要求见 [Security 指南](../security/dotnet.md)。
 ```bash
 (
   set -eo pipefail
-  base=https://github.com/beacon-observability/beacon-dotnet/releases/download/v1.1.5
-  package=beacon-dotnet-1.1.5-linux-amd64.deb
+  base=https://github.com/beacon-observability/beacon-dotnet/releases/download/v1.1.6
+  package=beacon-dotnet-1.1.6-linux-amd64.deb
   curl -fLO "$base/$package"
   curl -fLO "$base/checksums.txt"
   awk -v package="$package" '$2 == package' checksums.txt | sha256sum --check -
@@ -41,11 +41,11 @@ Security 的系统与架构要求见 [Security 指南](../security/dotnet.md)。
 使用支持产物证明的新版本 GitHub CLI，在安装前执行：
 
 ```bash
-gh attestation verify beacon-dotnet-1.1.5-linux-amd64.deb \
+gh attestation verify beacon-dotnet-1.1.6-linux-amd64.deb \
   --repo beacon-observability/beacon-dotnet \
   --signer-workflow beacon-observability/beacon-dotnet/.github/workflows/beacon-release.yml \
-  --source-ref refs/tags/v1.1.5 \
-  --source-digest 282b7c6990e533ff87aa5e43935c8f3f1b1e1c72
+  --source-ref refs/tags/v1.1.6 \
+  --source-digest 983a17c150fb5f5e94fdf3eff9355f9ac315bbba
 ```
 
 </details>
@@ -53,7 +53,7 @@ gh attestation verify beacon-dotnet-1.1.5-linux-amd64.deb \
 校验成功后再安装并检查状态。
 
 ```bash
-sudo apt install ./beacon-dotnet-1.1.5-linux-amd64.deb
+sudo apt install ./beacon-dotnet-1.1.6-linux-amd64.deb
 beacon-dotnet status
 ```
 
@@ -72,15 +72,15 @@ beacon-dotnet run dotnet MyApp.dll
 
 如果正在导出 Security 数据，升级前先[迁移接收端和配置](../security/dotnet.md#migration)。常规遥测继续使用现有 OTLP 设置。
 
-从发布页下载相同系统和架构的 1.1.5 软件包，使用原包管理器安装。升级后重启已接入的应用，再检查 `beacon-dotnet version` 和 `beacon-dotnet status`。
+从发布页下载相同系统和架构的 1.1.6 软件包，使用原包管理器安装。升级后重启已接入的应用，再检查 `beacon-dotnet version` 和 `beacon-dotnet status`。
 
-如果安装过已撤回的 Beacon .NET 2.x，请先停止受影响的应用，使用原安装方式卸载旧版，再安装 1.1.5。如有需要，重新注册探针，然后重启应用并核对已安装的版本。
+如果安装过已撤回的 Beacon .NET 2.x，请先停止受影响的应用，使用原安装方式卸载旧版，再安装 1.1.6。如有需要，重新注册探针，然后重启应用并核对已安装的版本。
 
 发布资源包含 Linux glibc/musl x64 和 ARM64 归档、Windows 归档与 x64 MSI、macOS ARM64 归档（macOS 14 或更高版本）、Linux DEB/RPM 软件包和 NuGet 软件包。原生软件包尚未配置操作系统签名；需要核对产物来源时，可使用上面的验证命令。
 
-macOS 的[发布后安装验证](https://github.com/beacon-observability/beacon-dotnet/actions/runs/49585988275)与 Security CI 分开执行，请单独核对结果。
+macOS 的[发布后安装验证](https://github.com/beacon-observability/beacon-dotnet/actions/runs/51501717345)与 Security CI 分开执行，请单独核对结果。
 
-[可选的 CentOS 7 构建](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.5/packaging/linux/centos7.md)用于在 glibc 2.17 上加载原生 profiler。单独构建的兼容 RPM 和 ZIP 未包含在 1.1.5 发布附件中。主线使用的 .NET 10/11 运行时要求 glibc 2.27 或更高版本，无法在原生 CentOS 7.9 上运行。主线 1.1.5 不面向 .NET 8 或 9。
+[可选的 CentOS 7 构建](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.6/packaging/linux/centos7.md)用于在 glibc 2.17 上加载原生 profiler。单独构建的兼容 RPM 和 ZIP 未包含在 1.1.6 发布附件中。主线使用的 .NET 10/11 运行时要求 glibc 2.27 或更高版本，无法在原生 CentOS 7.9 上运行。主线 1.1.6 不面向 .NET 8 或 9。
 
 ## CentOS 7 维护版 {#centos-7-maintenance-release}
 
@@ -113,9 +113,28 @@ macOS 的[发布后安装验证](https://github.com/beacon-observability/beacon-
 
 向已接入的 ASP.NET Core 应用发送 HTTP 请求，在配置的 OTLP Collector 中确认收到该请求的服务端 span。
 
+## 可选数据库监控（DBM）
+
+DBM 默认关闭（`BEACON_DBM_PROPAGATION_MODE=disabled`），默认不修改 SQL。该能力依赖原生 CLR profiler（`beacon-dotnet run`），在启动前读取配置，修改后需重启应用生效。AppContext 字符串属性（`beacon.dbm.propagation.mode` 和 `beacon.dbm.always-append-sql-comment`）优先级高于同名环境变量。
+
+```bash
+export OTEL_SERVICE_NAME=orders
+export BEACON_DBM_PROPAGATION_MODE=full
+export BEACON_SERVICE_MAPPING=postgresql=orders-db
+beacon-dotnet run dotnet MyApp.dll
+```
+
+- **模式。** `service` 注入服务与数据库元数据（`db.namespace`、`db.system.alias`、`db.system.name`、`deployment.environment.name`、`server.address`、`service.name`、`service.version`），可选配合 `BEACON_SERVICE_MAPPING`。`full` 在直接命令存在有效驱动 Span 时还会附加 `traceparent`。DBM 本身不会自动开启链路追踪。
+- **注释位置。** `BEACON_DBM_ALWAYS_APPEND_SQL_COMMENT` 默认为 `false`（在安全位置前置注释，对 `CALL`、MySQL/MariaDB 转义调用和 PostgreSQL 优化器提示改为后置）；设为 `true` 时在末尾分号前追加。
+- **支持驱动与边界。** 已在 Linux x64 与 .NET 10 上验证 PostgreSQL 16.15（`Npgsql` 10.0.3）、MySQL 8.4.9（`MySqlConnector` 2.6.2）和 MariaDB 11.4.14（`MySqlConnector` 2.6.2）。直接同步文本命令（绑定连接的 `ExecuteReader`、`ExecuteScalar`、`ExecuteNonQuery`）支持 `service` 和 `full`（`NpgsqlDataSource.CreateCommand` 会隐藏连接并被跳过）。同步预编译（`Prepare`）仅附加静态元数据。异步 API、批处理、存储过程命令、多路复用、.NET Framework、其他驱动版本、`MySql.Data`、Oracle 和 SQL Server 不在此支持矩阵内。
+- **隐私。** SQL 注释会出现在数据库日志和查询视图中。请勿在服务或数据库元数据中放入敏感信息；绑定参数值和 SQL 字面量绝不会被写入注释。
+- **配置回滚。** 将 `BEACON_DBM_PROPAGATION_MODE` 设为 `disabled`（或移除该变量）并重启应用即可恢复。
+
+优先级规则与边界行为请参阅 [DBM 配置参考](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.6/docs/config.md#beacon-database-monitoring-dbm)。
+
 ## 可选 Security
 
-1.1.5 包含默认关闭的实验性 [Security 和运行时程序集清单](../security/dotnet.md)。请配置独立的 Security Wire v1 接收端并验证两类信号；其运行时支持范围小于可下载平台集合。
+1.1.6 包含默认关闭的实验性 [Security 和运行时程序集清单](../security/dotnet.md)。请配置独立的 Security Wire v1 接收端并验证两类信号；其运行时支持范围小于可下载平台集合。
 
 ## 调试与诊断
 

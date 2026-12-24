@@ -37,7 +37,7 @@ Do not put credentials directly in process arguments or committed files. Inject 
 
 [Node.js 4.1.2](../security/nodejs.md#migration) uses the dedicated Security mode, endpoint and `BEACON_SECURITY_EXPORTER_HEADERS`. OTLP Logs settings no longer route findings or inventory.
 
-[.NET 1.1.5](../security/dotnet.md#migration) requires automatic SDK setup and dedicated Security exporter settings. Configure authentication and TLS separately. Security ignores OTLP endpoints and credentials.
+[.NET 1.1.6](../security/dotnet.md#migration) requires automatic SDK setup and dedicated Security exporter settings. Configure authentication and TLS separately. Security ignores OTLP endpoints and credentials.
 
 ## Security Logs
 
