@@ -7,13 +7,13 @@ description: 在完整 Beacon Java Agent 中启用 Security。
 
 # Java Security
 
-本指南使用 Beacon Java 1.5.3；Security 自 1.1.0 起嵌入完整 Agent JAR。继续使用
+本指南使用 Beacon Java 1.5.4；Security 自 1.1.0 起嵌入完整 Agent JAR。继续使用
 [Java 零代码指南](../zero-code/java.md)中的同一个 `-javaagent` 配置；无需安装或维护
 独立的 Security JAR。
 
 ## 从 OTLP Logs 迁移 {#migration}
 
-Security 默认关闭。升级前请确认接收端支持 [Security Wire v1](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/extensions/security/WIRE-PROTOCOL.md)（`beacon-security-proto-v1`）。安全发现与运行时 SBOM 快照不再通过 OTLP Logs 发送，不双写也不自动回退。应用的链路、指标和日志配置保持不变。
+Security 默认关闭。升级前请确认接收端支持 [Security Wire v1](https://github.com/beacon-observability/beacon-java/blob/v1.5.4/extensions/security/WIRE-PROTOCOL.md)（`beacon-security-proto-v1`）。安全发现与运行时 SBOM 快照不再通过 OTLP Logs 发送，不双写也不自动回退。应用的链路、指标和日志配置保持不变。
 
 ```bash
 export BEACON_SECURITY_ENABLED=true
@@ -97,9 +97,9 @@ Shell 分析支持作为独立参数传给 `sh`、`bash`、`dash`、`ksh`、`zsh
 
 分析最多处理 8,192 个 UTF-16 代码单元和 64 个精确污点范围。不支持的输入、不精确范围及
 预算耗尽都保留不确定性。分析不会进行利用重放、网络探测、JDBC 元数据查询或文件系统
-解析。Java 1.5.3 没有网络允许列表或文件系统根目录策略；依赖边界策略的 SSRF、可执行文件
+解析。Java 1.5.4 没有网络允许列表或文件系统根目录策略；依赖边界策略的 SSRF、可执行文件
 选择及路径判断仍为 `unknown`，规范化不代表安全。参见
-[已发布的分析参考](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/extensions/security/README.md#analysis-support-and-limits)。
+[已发布的分析参考](https://github.com/beacon-observability/beacon-java/blob/v1.5.4/extensions/security/README.md#analysis-support-and-limits)。
 
 ## 参数参考
 
