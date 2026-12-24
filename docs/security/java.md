@@ -7,13 +7,13 @@ description: Enable Beacon Security in the complete Beacon Java Agent.
 
 # Java Security
 
-This guide uses Beacon Java 1.5.3. Security has been embedded in the complete
+This guide uses Beacon Java 1.5.4. Security has been embedded in the complete
 Agent JAR since 1.1.0. Keep the same `-javaagent` setup from the [Java zero-code guide](../zero-code/java.md); there
 is no separate Security JAR to install or version.
 
 ## Migrate from OTLP Logs {#migration}
 
-Security is off by default. Before upgrading, verify that the receiver accepts [Security Wire v1](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/extensions/security/WIRE-PROTOCOL.md) (`beacon-security-proto-v1`). Findings and runtime SBOM snapshots no longer use OTLP Logs. There is no dual write or fallback. Application traces, metrics and logs keep their existing settings.
+Security is off by default. Before upgrading, verify that the receiver accepts [Security Wire v1](https://github.com/beacon-observability/beacon-java/blob/v1.5.4/extensions/security/WIRE-PROTOCOL.md) (`beacon-security-proto-v1`). Findings and runtime SBOM snapshots no longer use OTLP Logs. There is no dual write or fallback. Application traces, metrics and logs keep their existing settings.
 
 ```bash
 export BEACON_SECURITY_ENABLED=true
@@ -111,10 +111,10 @@ argument risks remain possible.
 Analysis is limited to 8,192 UTF-16 code units and 64 exact taint ranges.
 Unsupported inputs, imprecise ranges, and exhausted budgets retain uncertainty.
 There is no exploit replay, network probing, JDBC metadata lookup, or filesystem
-resolution. Java 1.5.3 has no network allowlist or filesystem-root policy;
+resolution. Java 1.5.4 has no network allowlist or filesystem-root policy;
 boundary-dependent SSRF, executable-selection, and path judgments remain
 `unknown`. Normalization does not establish safety. See the
-[released analysis reference](https://github.com/beacon-observability/beacon-java/blob/v1.5.3/extensions/security/README.md#analysis-support-and-limits).
+[released analysis reference](https://github.com/beacon-observability/beacon-java/blob/v1.5.4/extensions/security/README.md#analysis-support-and-limits).
 
 ## Configuration reference
 
