@@ -7,11 +7,11 @@ description: Enable experimental Security and runtime SBOM in the released Beaco
 
 # PHP Security
 
-Beacon PHP 1.3.3 includes experimental Security in the normal Agent runtime. It is disabled by default and uses the same native extension and installation lifecycle as [PHP zero-code instrumentation](../zero-code/php.md).
+Beacon PHP 1.3.4 includes experimental Security in the normal Agent runtime. It is disabled by default and uses the same native extension and installation lifecycle as [PHP zero-code instrumentation](../zero-code/php.md).
 
 ## Migrate from Logs {#migration}
 
-Before [upgrading to 1.3.3](../zero-code/php.md), prepare a Security Wire v1 HTTP/protobuf receiver. Retire Security LogRecord parsers for the new traffic. There is no dual write or fallback to OTLP Logs. Ordinary Logs and local diagnostic JSONL keep their formats.
+Before [upgrading to 1.3.4](../zero-code/php.md), prepare a Security Wire v1 HTTP/protobuf receiver. Retire Security LogRecord parsers for the new traffic. There is no dual write or fallback to OTLP Logs. Ordinary Logs and local diagnostic JSONL keep their formats.
 
 HTTP requires PHP `ext-curl` with asynchronous DNS. gRPC is unavailable. Security is off by default. Even when enabled, remote export defaults to `none`. For CLI, replace the example base URL and run:
 
@@ -48,4 +48,4 @@ Conventional CLI and PHP request lifecycles are covered. Long-running multi-requ
 
 The first collection runs synchronously. Selected hooks and explicit progress calls check refresh deadlines. Shutdown collects again. The Agent publishes the first inventory, changes and scheduled resends. Replace inventory only after receiving all parts. A failed scan leaves the last complete snapshot intact.
 
-Use `--disable-security` and remove application overrides to disable collection. See the [1.3.3 Security reference](https://github.com/beacon-observability/beacon-php/blob/v1.3.3/docs/security.md#migration-and-rollback).
+Use `--disable-security` and remove application overrides to disable collection. See the [1.3.4 Security reference](https://github.com/beacon-observability/beacon-php/blob/v1.3.4/docs/security.md#migration-and-rollback).
