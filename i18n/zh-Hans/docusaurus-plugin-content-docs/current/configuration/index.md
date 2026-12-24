@@ -31,7 +31,7 @@ export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
 
 ## Security Wire v1
 
-[Java 1.5.3](../security/java.md#migration) 和 [Ruby Security 0.4.2](../security/ruby.md) 忽略 OTLP Logs 配置。设置 `BEACON_SECURITY_ENABLED=true`，将 `BEACON_SECURITY_EXPORTER_MODE` 从默认的 `none` 改为 `http` 或 `grpc`，并将 `BEACON_SECURITY_EXPORTER_ENDPOINT` 指向兼容接收端。
+[Java 1.5.4](../security/java.md#migration) 和 [Ruby Security 0.4.2](../security/ruby.md) 忽略 OTLP Logs 配置。设置 `BEACON_SECURITY_ENABLED=true`，将 `BEACON_SECURITY_EXPORTER_MODE` 从默认的 `none` 改为 `http` 或 `grpc`，并将 `BEACON_SECURITY_EXPORTER_ENDPOINT` 指向兼容接收端。
 
 [C++ 0.1.1](../security/cpp.md) 使用相同的传输变量。构建时设置 `BEACON_SECURITY=ON` 并链接 `beacon::security`。gRPC 还需要 `BEACON_SECURITY_GRPC=ON` 和支持 HTTP/2 的 libcurl。
 
