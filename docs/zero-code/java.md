@@ -51,10 +51,10 @@ Put `-javaagent` before `-jar` or the application's main class. Keep all existin
 
 ## Copy the Agent into an application image {#container}
 
-The [1.5.4 image](https://github.com/beacon-observability/beacon-java/blob/v1.5.4/beacon/docker/javaagent/README.md) contains the 1.5.4 Agent JAR for Linux amd64 and arm64 (a 1.5.5 container image is not yet verified). It includes no JVM or application. Add this line to your application’s Dockerfile after its runtime `FROM` instruction. The digest pins the multi-platform index for both architectures.
+The [1.5.5 image](https://github.com/beacon-observability/beacon-java/blob/v1.5.5/beacon/docker/javaagent/README.md) contains the same Agent JAR for Linux amd64 and arm64. It includes no JVM or application. Add this line to your application’s Dockerfile after its runtime `FROM` instruction. The digest pins the multi-platform index for both architectures.
 
 ```dockerfile
-COPY --from=ghcr.io/beacon-observability/beacon-java:1.5.4@sha256:13238953b2ada5510d722ae773f3055380a0f2d0761ff29eb93a255095c34d4b /javaagent.jar /opt/beacon/javaagent.jar
+COPY --from=ghcr.io/beacon-observability/beacon-java:1.5.5@sha256:05484a531d0c9514a0a05b867706508388b087f3ecea3ea7d9278b722c787272 /javaagent.jar /opt/beacon/javaagent.jar
 ```
 
 Append `-javaagent:/opt/beacon/javaagent.jar` to the application’s `JAVA_TOOL_OPTIONS` at deployment time.
