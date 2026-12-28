@@ -7,7 +7,7 @@ description: Enable the GitHub-distributed Beacon Ruby Security gem and verify f
 
 # Ruby Security
 
-[Beacon Ruby v1.3.2](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.2)
+[Beacon Ruby v1.3.3](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.3)
 distributes `beacon-security-0.4.2.gem` alongside its source archive. Security is
 disabled by default and requires explicit Rack middleware and SDK setup.
 Use the [Ruby download guide](../ruby.md) to verify the five Release assets first.
@@ -133,7 +133,7 @@ BEACON_VALIDATION_RUN="ruby-wire-$(date +%s)" bundle exec python3 test/collector
 Match the probe’s finding and inventory IDs in the backend. Neither a successful
 flush nor a Trace Collector or legacy Logs test proves storage. Earlier receiver
 tests found gaps in snapshot hash validation and equal-timestamp metadata.
-DataKit and backend acceptance remain unconfirmed. See the [test limits](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.2/security/ACCEPTANCE.md) and [configuration reference](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.2/security/README.md).
+DataKit and backend acceptance remain unconfirmed. See the [test limits](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.3/security/ACCEPTANCE.md) and [configuration reference](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.3/security/README.md).
 
 If data is missing, check `security.stats.snapshot` for configuration errors,
 overflow, rejection and exhausted retries by signal. Check middleware order

@@ -7,7 +7,7 @@ description: 启用通过 GitHub 分发的 Beacon Ruby Security gem，验证安�
 
 # Ruby Security
 
-[Beacon Ruby v1.3.2](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.2)
+[Beacon Ruby v1.3.3](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.3)
 在源码包之外分发 `beacon-security-0.4.2.gem`。Security 默认关闭，需要显式配置
 Rack 中间件和 SDK。先按 [Ruby 下载指南](../ruby.md)校验五个 Release 资产。
 使用 `gem install ./beacon-security-0.4.2.gem --no-document` 安装已校验的 GitHub 资产。该版本未发布到 RubyGems，依赖项（包括 `google-protobuf` 4.36.2 和 `grpc` 1.86.0）从 RubyGems 安装。升级用户请[先升级接收端](#migration)。
@@ -108,6 +108,6 @@ BUNDLE_FROZEN=true bundle install
 BEACON_VALIDATION_RUN="ruby-wire-$(date +%s)" bundle exec python3 test/collector_smoke.py
 ```
 
-在后端核对探针的安全发现和清单 ID。刷新成功、链路 Collector 检查或旧 Logs 测试均不能证明入库。早期接收端测试发现快照哈希校验和相同时间戳的元数据处理存在缺口。DataKit 和后端验收仍未确认。参阅[测试限制](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.2/security/ACCEPTANCE.md)和[配置参考](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.2/security/README.md)。
+在后端核对探针的安全发现和清单 ID。刷新成功、链路 Collector 检查或旧 Logs 测试均不能证明入库。早期接收端测试发现快照哈希校验和相同时间戳的元数据处理存在缺口。DataKit 和后端验收仍未确认。参阅[测试限制](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.3/security/ACCEPTANCE.md)和[配置参考](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.3/security/README.md)。
 
 缺少数据时，按信号检查 `security.stats.snapshot` 中的配置错误、队列溢出、拒收和重试耗尽计数。确认中间件顺序，并触发模型覆盖的输入与敏感调用。设置 `BEACON_SECURITY_ENABLED=false` 并重启即可关闭 Security。
