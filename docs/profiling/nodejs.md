@@ -25,7 +25,7 @@ export OTEL_PROFILING_MEMORY_ENABLED=true
 ```
 
 :::caution Known issue on fresh installs
-Fresh installs that resolve `@datadog/pprof` `5.21.0` can encounter a heap profile type mismatch when `OTEL_PROFILING_MEMORY_ENABLED=true`. Leave memory profiling disabled for now; default wall profiling is unaffected.
+Fresh installs that resolve the native pprof dependency `5.21.0` can encounter a heap profile type mismatch when `OTEL_PROFILING_MEMORY_ENABLED=true`. Leave memory profiling disabled for now; default wall profiling is unaffected. See the [4.1.3 release notes](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.3) for details.
 :::
 
 The default upload interval is 60 seconds. `OTEL_PROFILING_EXPORT_INTERVAL` changes it in seconds, and `OTEL_PROFILING_PPROF_HEADERS` supplies comma-separated `name:value` HTTP headers.
