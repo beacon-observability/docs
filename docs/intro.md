@@ -62,4 +62,4 @@ Ruby currently provides a source release with Net::HTTP tracing. Release v1.3.2 
 
 Security is disabled by default. See the [Security guides](security/index.md) for the released Java, Python, Node.js, .NET, PHP, Ruby, and C++ activation and runtime scope.
 
-Java 1.5.4, Python 1.5.1, and Node.js 4.1.3 suppress findings without exploitation evidence by default and provide a switch to include them. See the [Security export policy](security/index.md#finding-export-policy).
+Java 1.5.4, Python 1.5.2, and Node.js 4.1.3 suppress findings without exploitation evidence by default and provide a switch to include them. See the [Security export policy](security/index.md#finding-export-policy).

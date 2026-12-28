@@ -10,10 +10,10 @@ description: 通过 multipart HTTP 上报或本地 pprof 文件使用 Beacon Pyt
 在应用虚拟环境中安装或升级，并将 `fastapi` 换成应用需要的插件。
 
 ```bash
-python -m pip install --upgrade 'beacon-otel[fastapi,profiling]==1.5.1'
+python -m pip install --upgrade 'beacon-otel[fastapi,profiling]==1.5.2'
 ```
 
-该 extra 会安装 [beacon-profiling 1.5.1](https://pypi.org/project/beacon-profiling/1.5.1/)。HTTP 上传会携带 Resource 中值非空的 `service.name`、`deployment.environment.name` 和 `service.version` 标签。Profiling 仍为实验性功能。
+该 extra 会安装 [beacon-profiling 1.5.2](https://pypi.org/project/beacon-profiling/1.5.2/)。HTTP 上传会携带 Resource 中值非空的 `service.name`、`deployment.environment.name` 和 `service.version` 标签。Profiling 仍为实验性功能。
 
 ## HTTP 上报
 
@@ -57,7 +57,7 @@ export OTEL_PROFILING_EXCEPTION_ENABLED=true
 
 使用 `OTEL_PROFILING_SAMPLE_INTERVAL`、`OTEL_PROFILING_EXPORT_INTERVAL` 调整秒数。
 `OTEL_PROFILING_MAX_FRAMES` 默认为 64，`OTEL_PROFILING_INCLUDE_TRACE_CONTEXT` 默认为 true。
-完整配置参考[固定版本源码说明](https://github.com/beacon-observability/beacon-python/blob/v1.5.1/sdk-extension/beacon-profiling/README.rst)。
+完整配置参考[固定版本源码说明](https://github.com/beacon-observability/beacon-python/blob/v1.5.2/sdk-extension/beacon-profiling/README.rst)。
 
 ## 参数参考
 

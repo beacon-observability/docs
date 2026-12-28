@@ -10,10 +10,10 @@ description: Export Beacon Python profiles with multipart HTTP or local pprof fi
 Install or upgrade in the application's virtual environment. Replace `fastapi` with your integration.
 
 ```bash
-python -m pip install --upgrade 'beacon-otel[fastapi,profiling]==1.5.1'
+python -m pip install --upgrade 'beacon-otel[fastapi,profiling]==1.5.2'
 ```
 
-The extra installs [beacon-profiling 1.5.1](https://pypi.org/project/beacon-profiling/1.5.1/). HTTP uploads include the Resource tags `service.name`, `deployment.environment.name` and `service.version` when their values are nonempty.
+The extra installs [beacon-profiling 1.5.2](https://pypi.org/project/beacon-profiling/1.5.2/). HTTP uploads include the Resource tags `service.name`, `deployment.environment.name` and `service.version` when their values are nonempty.
 
 ## Export over HTTP
 
