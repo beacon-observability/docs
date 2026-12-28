@@ -30,6 +30,10 @@ Agent diagnostic logging is configured separately from telemetry log export cont
 
 If [Java database aliases](../zero-code/java.md#db-alias) are missing, check startup counts for invalid or conflicting mapping rules and inspect `db.system.alias` on matching client spans before checking UI grouping.
 
+## Missing traceparent in Ruby SQL comments
+
+Check the application lockfile for SQL helper and driver instrumentation paths from the [same Ruby snapshot](../ruby.md#dbm). Set `BEACON_DBM_PROPAGATION_MODE=full`, restart and run a direct `SELECT 1` against an isolated test database. Inspect the SQL received by the server. Prepared statements and queries without a valid database client span carry at most static metadata.
+
 ## Profiles are missing
 
 - Java: check JDK 11+, `OTEL_PROFILING_ENABLED=true`, and the selected exporter. `file` needs a writable directory; `http` needs a receiver accepting multipart JFR uploads. For 1.5.3, verify the [new resource keys](../profiling/java.md#http-migration). See [Java profiling](../profiling/java.md).
