@@ -24,10 +24,14 @@ Wall profiling is enabled by default. Add heap profiles with:
 export OTEL_PROFILING_MEMORY_ENABLED=true
 ```
 
+:::caution Known issue on fresh installs
+Fresh installs that resolve the native pprof dependency `5.21.0` can encounter a heap profile type mismatch when `OTEL_PROFILING_MEMORY_ENABLED=true`. Leave memory profiling disabled for now; default wall profiling is unaffected. See the [4.1.3 release notes](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.3) for details.
+:::
+
 The default upload interval is 60 seconds. `OTEL_PROFILING_EXPORT_INTERVAL` changes it in seconds, and `OTEL_PROFILING_PPROF_HEADERS` supplies comma-separated `name:value` HTTP headers.
 
 
-This guide targets [Beacon Node.js 4.1.2](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.2). Export remains multipart/pprof; the native sampler and encoding are unchanged. The legacy `OTEL_PROFILING_PPROF_UPLOAD_URL` remains valid and takes precedence over `OTEL_PROFILING_ENDPOINT` when both are set. `OTEL_PROFILING_EXPORTER=none` disables profiling; `otlp` is not supported and is not an HTTP multipart alias.
+This guide targets [Beacon Node.js 4.1.3](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.3). Export remains multipart/pprof; the native sampler and encoding are unchanged. The legacy `OTEL_PROFILING_PPROF_UPLOAD_URL` remains valid and takes precedence over `OTEL_PROFILING_ENDPOINT` when both are set. `OTEL_PROFILING_EXPORTER=none` disables profiling; `otlp` is not supported and is not an HTTP multipart alias.
 
 ## Configuration reference
 
