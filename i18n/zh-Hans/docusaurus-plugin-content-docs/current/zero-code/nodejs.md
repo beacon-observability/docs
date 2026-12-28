@@ -37,6 +37,16 @@ node app.js
 
 保留应用原有的 `node` 命令。如果 `NODE_OPTIONS` 已有内容，请追加 `--require`，不要覆盖原参数。
 
+## 容器镜像 {#container}
+
+[4.1.3 镜像](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.3/beacon/docker/nodejs/README.md)（[构建运行](https://github.com/beacon-observability/beacon-nodejs/actions/runs/52263720838)）基于 Node.js 24 Debian bookworm（glibc）提供 Linux `amd64` 和 `arm64` 多架构镜像，在 `/opt/beacon-nodejs` 中打包了三个已发布包及其锁定生产依赖。在兼容的 `node:24-bookworm-slim` 阶段之后使用多架构索引摘要固定版本：
+
+```dockerfile
+COPY --from=ghcr.io/beacon-observability/beacon-nodejs:4.1.3@sha256:404d41752fd889241ef59bbe45c3f7e05ec71d88c833a72c54f6f86b8e30664e /opt/beacon-nodejs /opt/beacon-nodejs
+```
+
+CommonJS 请设置 `NODE_OPTIONS="--require=/opt/beacon-nodejs/node_modules/@beacon-observability/nodejs/build/src/register.js"`；ESM 及 [Security](../security/nodejs.md) 请使用 `--import=/opt/beacon-nodejs/node_modules/@beacon-observability/nodejs/register.mjs`。该 bundle 包含原生预编译二进制文件，不保证兼容 Alpine/musl、其他 Node.js 主版本或带 `noexec` 挂载的卷。
+
 ## 调试与诊断
 
 保留上文的 `NODE_OPTIONS` 预加载配置，临时开启 OpenTelemetry 诊断日志：

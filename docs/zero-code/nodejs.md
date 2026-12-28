@@ -42,6 +42,16 @@ node app.js
 
 Keep the application's existing `node` command. If `NODE_OPTIONS` already contains options, append the `--require` entry instead of replacing them.
 
+## Container image {#container}
+
+The [4.1.3 image](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.3/beacon/docker/nodejs/README.md) ([build run](https://github.com/beacon-observability/beacon-nodejs/actions/runs/52263720838)) bundles the three published packages and locked production dependencies at `/opt/beacon-nodejs` on a Node.js 24 Debian bookworm (glibc) runtime for Linux `amd64` and `arm64`. Pin the multi-platform index digest in your application Dockerfile after a compatible `node:24-bookworm-slim` stage:
+
+```dockerfile
+COPY --from=ghcr.io/beacon-observability/beacon-nodejs:4.1.3@sha256:404d41752fd889241ef59bbe45c3f7e05ec71d88c833a72c54f6f86b8e30664e /opt/beacon-nodejs /opt/beacon-nodejs
+```
+
+Set `NODE_OPTIONS="--require=/opt/beacon-nodejs/node_modules/@beacon-observability/nodejs/build/src/register.js"` for CommonJS, or `--import=/opt/beacon-nodejs/node_modules/@beacon-observability/nodejs/register.mjs` for ESM and [Security](../security/nodejs.md). The bundle includes native prebuilds, so Alpine/musl, other Node.js major versions, and `noexec` mounts are outside its acceptance scope.
+
 ## Debugging and diagnostics
 
 Retain the `NODE_OPTIONS` preload configuration above and temporarily enable OpenTelemetry diagnostic logging:
