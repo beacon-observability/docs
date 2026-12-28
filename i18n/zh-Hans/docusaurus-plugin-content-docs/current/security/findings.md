@@ -16,11 +16,11 @@ PHP 或 .NET 具有相同的分析能力；.NET 已发布范围见 [.NET Securit
 | --- | --- | --- | --- |
 | Java | [1.3.0](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.0) | [1.3.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.3) | [1.5.4](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.4) |
 | Node.js | [1.3.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v1.3.0) | [2.0.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v2.0.0) | [4.1.2](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.2) |
-| Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.1](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.1) |
+| Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.2](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.2) |
 
 [PHP 1.3.4](php.md#migration) 通过 HTTP/protobuf 发送安全发现和运行时 SBOM。下文 PHP LogRecord 解码说明适用于 1.3.2。
 
-[Python 1.5.1](python.md#migration) 使用 Security Wire v1。按 protobuf 中的 `event_id` 去重，按 `finding_id` 聚合。下文 Python LogRecord 解码说明仅适用于历史数据。
+[Python 1.5.2](python.md#migration) 使用 Security Wire v1。按 protobuf 中的 `event_id` 去重，按 `finding_id` 聚合。下文 Python LogRecord 解码说明仅适用于历史数据。
 
 [Node.js 4.1.2](nodejs.md#migration) 通过 Security Wire v1 的 `event_id` 保留请求记录标识。
 
