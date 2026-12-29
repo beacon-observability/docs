@@ -35,7 +35,7 @@ Do not put credentials directly in process arguments or committed files. Inject 
 
 [C++ 0.1.1](../security/cpp.md) uses the same transport variables. Build with `BEACON_SECURITY=ON` and link `beacon::security`. gRPC also needs `BEACON_SECURITY_GRPC=ON` and HTTP/2 support in libcurl.
 
-[Node.js 4.1.3](../security/nodejs.md#migration) uses the dedicated Security mode, endpoint and `BEACON_SECURITY_EXPORTER_HEADERS`. OTLP Logs settings no longer route findings or inventory.
+[Node.js 4.1.4](../security/nodejs.md#migration) uses the dedicated Security mode, endpoint and `BEACON_SECURITY_EXPORTER_HEADERS`. OTLP Logs settings no longer route findings or inventory.
 
 [.NET 1.1.6](../security/dotnet.md#migration) requires automatic SDK setup and dedicated Security exporter settings. Configure authentication and TLS separately. Security ignores OTLP endpoints and credentials.
 
