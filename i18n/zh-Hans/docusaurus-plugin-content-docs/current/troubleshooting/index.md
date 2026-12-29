@@ -30,6 +30,8 @@ description: 排查零代码接入后没有遥测数据的问题。
 
 若缺少 [Java 数据库别名](../zero-code/java.md#db-alias)，请查看启动时无效及冲突规则的计数，检查匹配的客户端 Span 上是否存在 `db.system.alias`，再核对界面分组。
 
+若缺少 [PHP 数据库别名](../zero-code/php.md#db-alias)，请查看 `BEACON_SERVICE_MAPPING` 格式错误或冲突规则的启动警告，确认变量已传入 PHP-FPM Worker 且已重启 Worker，核对驱动/作用域是否属于独立包或 Composer 支持范围（PDO MariaDB 的 DBM 注释使用 `mysql=`，直接 Predis/phpredis 及 Composer 中在启动前已结束的 Span 均被排除），并检查匹配客户端 Span 上的 `db.system.alias`。
+
 ## Ruby SQL 注释中没有 traceparent
 
 检查应用锁文件，确保 SQL 处理库和驱动插桩库都来自[同一份 Ruby 源码](../ruby.md#dbm)。设置 `BEACON_DBM_PROPAGATION_MODE=full` 后重启，在隔离的测试库中直接执行 `SELECT 1`。检查数据库收到的 SQL。预编译语句或缺少有效数据库客户端 Span 的查询只能携带静态信息。
@@ -47,7 +49,7 @@ description: 排查零代码接入后没有遥测数据的问题。
 - [Ruby Security 0.4.2](../security/ruby.md) 需检查 Security Wire v1 接收端、模式和地址。`none` 模式关闭远程导出。通过 `security.stats.snapshot` 和后端 ID 分别验证安全发现和 SBOM。
 - [C++](../security/cpp.md) 请检查构建选项、显式 `Report` 调用和 `Inspect()` 计数。远程模式默认为 `none`。C++ 不写入诊断载荷文件。
 - [Node.js 4.1.3](../security/nodejs.md#migration) 需检查独立的导出模式、接收端和请求头。开启 Logs 导出器不能覆盖 `none` 模式。
-- [PHP 1.3.4](../security/php.md#migration) 请确认 PHP cURL 支持异步 DNS，FPM 池收到 Security 基础 URL 和 `http` 模式，且 `OTEL_SDK_DISABLED` 未设置或为 false。Logs 配置无法启用远程导出。
+- [PHP 1.3.5](../security/php.md#migration) 请确认 PHP cURL 支持异步 DNS，FPM 池收到 Security 基础 URL 和 `http` 模式，且 `OTEL_SDK_DISABLED` 未设置或为 false。Logs 配置无法启用远程导出。
 - [Python 1.5.2](../security/python.md#migration) 请检查 Wire v1 模式、端点和 TLS，然后重启。即使开启 Logs，模式 `none` 仍会关闭远程导出。若只收到 SBOM，请检查 `BEACON_SECURITY_PYTHON_INCLUDE` 中的应用模块前缀。未变化的清单默认间隔 1,800 秒重发。
 - Node.js
   需要通过 `BEACON_SECURITY_NODE_INCLUDE` 设置应用源码根目录，并使用 ESM
@@ -67,7 +69,7 @@ description: 排查零代码接入后没有遥测数据的问题。
 - [Python 1.5.2](https://github.com/beacon-observability/beacon-python/blob/v1.5.2/beacon-otel/src/beacon_otel/cli.py)
 - [Node.js 4.1.3](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.3/packages/nodejs/README.md)
 - [.NET 1.1.6](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.6/docs/config.md#internal-logs)
-- [PHP 1.3.4](https://github.com/beacon-observability/beacon-php/blob/v1.3.4/docs/standalone.md)
+- [PHP 1.3.5](https://github.com/beacon-observability/beacon-php/blob/v1.3.5/docs/standalone.md)
 
 Java 1.5.1、Python 1.5.0、Node.js 4.1.1、PHP 1.3.2、Ruby 1.3.1 和 .NET 1.1.4 Security 的 Body 不再包含 `message`、`observed_at` 或
 `occurrence_id`，这是预期行为：读取原生时间戳与 LogRecord `event_id`，并解析一次
