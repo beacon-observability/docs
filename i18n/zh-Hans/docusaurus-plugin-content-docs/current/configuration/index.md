@@ -35,9 +35,15 @@ export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
 
 [C++ 0.1.1](../security/cpp.md) 使用相同的传输变量。构建时设置 `BEACON_SECURITY=ON` 并链接 `beacon::security`。gRPC 还需要 `BEACON_SECURITY_GRPC=ON` 和支持 HTTP/2 的 libcurl。
 
-[Node.js 4.1.3](../security/nodejs.md#migration) 使用独立的 Security 模式、端点和 `BEACON_SECURITY_EXPORTER_HEADERS`。OTLP Logs 配置不再用于发送安全发现和清单。
+[Node.js 4.1.4](../security/nodejs.md#migration) 使用独立的 Security 模式、端点和 `BEACON_SECURITY_EXPORTER_HEADERS`。OTLP Logs 配置不再用于发送安全发现和清单。
 
 [.NET 1.1.6](../security/dotnet.md#migration) 需要自动 SDK 初始化和独立的 Security 导出配置。请单独配置认证和 TLS。Security 不继承 OTLP 端点和凭据。
+
+[PHP 1.3.5](../security/php.md#migration) 仅支持通过 HTTP/protobuf 使用 Security Wire v1（要求 PHP `ext-curl` 支持异步 DNS），并忽略 OTLP Logs 配置。
+
+## 数据库组件别名
+
+使用 `BEACON_SERVICE_MAPPING`（逗号分隔的 `key=alias` 规则）为符合条件的数据库客户端 Span 设置 `db.system.alias`，同时保持 `peer.service` 和原始数据库属性不变。支持的驱动、作用域及与 DBM 的交互参见 [Java 数据库别名](../zero-code/java.md#db-alias)与 [PHP 数据库别名](../zero-code/php.md#db-alias)。
 
 ## Security Logs
 
