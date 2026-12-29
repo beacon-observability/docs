@@ -30,6 +30,8 @@ Agent diagnostic logging is configured separately from telemetry log export cont
 
 If [Java database aliases](../zero-code/java.md#db-alias) are missing, check startup counts for invalid or conflicting mapping rules and inspect `db.system.alias` on matching client spans before checking UI grouping.
 
+If [Ruby database aliases](../ruby.md#db-alias) are missing, check for the startup warning about invalid or conflicting `BEACON_SERVICE_MAPPING` rules, inspect `db.system.name` or `db.system` on `CLIENT` spans (use `mysql` for `mysql2` and `trilogy` against MariaDB), and confirm the instrumentation scope is supported; for Redis, Mongo, Dalli, LMDB, and DynamoDB, verify `OpenTelemetry::Helpers::SqlProcessor::ServiceMapping.install` runs once after `OpenTelemetry::SDK.configure` (and pass `telemetry_provider: Aws::Telemetry::OTelProvider.new` for AWS SDK V3 DynamoDB telemetry).
+
 ## Missing traceparent in Ruby SQL comments
 
 Check the application lockfile for SQL helper and driver instrumentation paths from the [same Ruby snapshot](../ruby.md#dbm). Set `BEACON_DBM_PROPAGATION_MODE=full`, restart and run a direct `SELECT 1` against an isolated test database. Inspect the SQL received by the server. Prepared statements and queries without a valid database client span carry at most static metadata.

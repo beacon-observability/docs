@@ -17,7 +17,7 @@ explicit Rack/SDK setup. Security is disabled by default.
 | [Node.js](nodejs.md) | [4.1.3](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.3) | Node.js 22.22.3+ or 24.11.1+ | The existing package with ESM preload |
 | [.NET](dotnet.md) | [1.1.6](https://github.com/beacon-observability/beacon-dotnet/releases/tag/v1.1.6), experimental | CoreCLR .NET 10–11: Linux glibc x64, Windows x64, macOS ARM64 | The existing `beacon-dotnet run` command |
 | [PHP](php.md) | [1.3.4](https://github.com/beacon-observability/beacon-php/releases/tag/v1.3.4), experimental | PHP 8.2–8.4, Linux glibc x86_64 | The existing installer and Agent runtime |
-| [Ruby](ruby.md) | [1.3.3](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.3) / gem 0.4.2 | Linux CRuby 3.3/3.4/4.0 | GitHub gem and Rack middleware |
+| [Ruby](ruby.md) | [1.3.4](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.4) / gem 0.4.2 | Linux CRuby 3.3/3.4/4.0 | GitHub gem and Rack middleware |
 | [C++](cpp.md) | [0.1.1](https://github.com/beacon-observability/beacon-cpp/releases/tag/v0.1.1) | Debian 13 x86_64 | Optional static library and explicit reporting |
 
 [Java 1.5.5](java.md#migration), [Python 1.5.2](python.md#migration), [Ruby Security 0.4.2](ruby.md#migration), [Node.js 4.1.3](nodejs.md#migration), [.NET 1.1.6](dotnet.md#migration) and [C++ 0.1.1](cpp.md) require a Security Wire v1 receiver for remote export.

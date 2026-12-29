@@ -30,6 +30,8 @@ description: 排查零代码接入后没有遥测数据的问题。
 
 若缺少 [Java 数据库别名](../zero-code/java.md#db-alias)，请查看启动时无效及冲突规则的计数，检查匹配的客户端 Span 上是否存在 `db.system.alias`，再核对界面分组。
 
+若缺少 [Ruby 数据库别名](../ruby.md#db-alias)，请检查启动时是否存在无效或冲突 `BEACON_SERVICE_MAPPING` 规则的警告，核对 `CLIENT` Span 上的 `db.system.name` 或 `db.system`（`mysql2` 和 `trilogy` 连接 MariaDB 时需配置 `mysql`），并确认插桩作用域受支持；对于 Redis、Mongo、Dalli、LMDB 和 DynamoDB，请确认在 `OpenTelemetry::SDK.configure` 之后调用了一次 `OpenTelemetry::Helpers::SqlProcessor::ServiceMapping.install`（使用 AWS SDK V3 Telemetry 时需为 DynamoDB 客户端传入 `telemetry_provider: Aws::Telemetry::OTelProvider.new`）。
+
 ## Ruby SQL 注释中没有 traceparent
 
 检查应用锁文件，确保 SQL 处理库和驱动插桩库都来自[同一份 Ruby 源码](../ruby.md#dbm)。设置 `BEACON_DBM_PROPAGATION_MODE=full` 后重启，在隔离的测试库中直接执行 `SELECT 1`。检查数据库收到的 SQL。预编译语句或缺少有效数据库客户端 Span 的查询只能携带静态信息。
