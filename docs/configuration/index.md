@@ -37,13 +37,13 @@ Do not put credentials directly in process arguments or committed files. Inject 
 
 [Node.js 4.1.4](../security/nodejs.md#migration) uses the dedicated Security mode, endpoint and `BEACON_SECURITY_EXPORTER_HEADERS`. OTLP Logs settings no longer route findings or inventory.
 
-[.NET 1.1.6](../security/dotnet.md#migration) requires automatic SDK setup and dedicated Security exporter settings. Configure authentication and TLS separately. Security ignores OTLP endpoints and credentials.
+[.NET 1.1.7](../security/dotnet.md#migration) requires automatic SDK setup and dedicated Security exporter settings. Configure authentication and TLS separately. Security ignores OTLP endpoints and credentials.
 
 [PHP 1.3.5](../security/php.md#migration) uses Security Wire v1 over HTTP/protobuf only (requiring PHP `ext-curl` with asynchronous DNS) and ignores OTLP Logs settings.
 
 ## Database component aliases
 
-Use `BEACON_SERVICE_MAPPING` (comma-separated `key=alias` entries) to set `db.system.alias` on eligible database client spans without changing `peer.service` or original database attributes. See [Java database aliases](../zero-code/java.md#db-alias) and [PHP database aliases](../zero-code/php.md#db-alias) for supported drivers, scopes, and DBM interaction.
+Use `BEACON_SERVICE_MAPPING` (comma-separated `key=alias` entries) to set `db.system.alias` on eligible database client spans without changing `peer.service` or original database attributes. See [Java database aliases](../zero-code/java.md#db-alias), [PHP database aliases](../zero-code/php.md#db-alias), and [.NET database aliases](../zero-code/dotnet.md#db-alias) for supported drivers, scopes, and DBM interaction.
 
 ## Security Logs
 
