@@ -14,7 +14,7 @@ PHP 或 .NET 具有相同的分析能力；.NET 已发布范围见 [.NET Securit
 
 | 语言 | 首次支持逐请求记录与攻击证据 | 首次使用 schema v2 | 本指南采用的版本 |
 | --- | --- | --- | --- |
-| Java | [1.3.0](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.0) | [1.3.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.3) | [1.5.4](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.4) |
+| Java | [1.3.0](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.0) | [1.3.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.3) | [1.5.5](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.5) |
 | Node.js | [1.3.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v1.3.0) | [2.0.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v2.0.0) | [4.1.3](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.3) |
 | Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.2](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.2) |
 
@@ -28,7 +28,7 @@ PHP 或 .NET 具有相同的分析能力；.NET 已发布范围见 [.NET Securit
 
 [C++ 0.1.1](cpp.md) 通过 Security Wire v1 发送应用提供的观测。未提供评估时状态为 `unknown`，原因为 `analysis_unavailable`。
 
-[Java 1.5.4](java.md#migration) 使用 Security Wire v1 protobuf，可通过协议中的 `event_id` 识别安全发现事件。下文 Java LogRecord 解码说明仅适用于旧版本。
+[Java 1.5.5](java.md#migration) 使用 Security Wire v1 protobuf，可通过协议中的 `event_id` 识别安全发现事件。下文 Java LogRecord 解码说明仅适用于旧版本。
 
 [Ruby Security 0.4.2](ruby.md#migration) 使用 Security Wire v1 protobuf 发送安全发现和 SBOM 快照。下文的 LogRecord 解码步骤适用于旧版 Ruby。
 

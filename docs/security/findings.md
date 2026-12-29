@@ -16,7 +16,7 @@ Python versions; it does not imply equivalent analysis in PHP or .NET. See
 
 | Language | Per-request occurrences and attack evidence introduced | Schema v2 introduced | Version used by this guide |
 | --- | --- | --- | --- |
-| Java | [1.3.0](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.0) | [1.3.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.3) | [1.5.4](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.4) |
+| Java | [1.3.0](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.0) | [1.3.3](https://github.com/beacon-observability/beacon-java/releases/tag/v1.3.3) | [1.5.5](https://github.com/beacon-observability/beacon-java/releases/tag/v1.5.5) |
 | Node.js | [1.3.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v1.3.0) | [2.0.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v2.0.0) | [4.1.3](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.3) |
 | Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.2](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.2) |
 
@@ -30,7 +30,7 @@ Python versions; it does not imply equivalent analysis in PHP or .NET. See
 
 [C++ 0.1.1](cpp.md) sends application-supplied observations over Security Wire v1. Without an assessment the status is `unknown` with reason `analysis_unavailable`.
 
-[Java 1.5.4](java.md#migration) uses Security Wire v1 protobuf. Decode findings by wire `event_id`. The Java LogRecord instructions below apply to historical releases only.
+[Java 1.5.5](java.md#migration) uses Security Wire v1 protobuf. Decode findings by wire `event_id`. The Java LogRecord instructions below apply to historical releases only.
 
 [Ruby Security 0.4.2](ruby.md#migration) sends findings and SBOM snapshots over Security Wire v1 protobuf. The LogRecord decoding instructions below apply to earlier Ruby releases.
 
