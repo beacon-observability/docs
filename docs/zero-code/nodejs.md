@@ -44,10 +44,10 @@ Keep the application's existing `node` command. If `NODE_OPTIONS` already contai
 
 ## Container image {#container}
 
-The [4.1.3 image](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.3/beacon/docker/nodejs/README.md) ([build run](https://github.com/beacon-observability/beacon-nodejs/actions/runs/52263720838)) bundles the three published packages and locked production dependencies at `/opt/beacon-nodejs` on a Node.js 24 Debian bookworm (glibc) runtime for Linux `amd64` and `arm64`. It remains pinned at 4.1.3 until a 4.1.4 multi-platform index is verified. Pin the multi-platform index digest in your application Dockerfile after a compatible `node:24-bookworm-slim` stage:
+The [4.1.4 image](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.4/beacon/docker/nodejs/README.md) ([build run](https://github.com/beacon-observability/beacon-nodejs/actions/runs/52490391451)) bundles the three published packages and locked production dependencies at `/opt/beacon-nodejs` on a Node.js 24 Debian bookworm (glibc) runtime for Linux `amd64` and `arm64`. Pin the multi-platform index digest in your application Dockerfile after a compatible `node:24-bookworm-slim` stage:
 
 ```dockerfile
-COPY --from=ghcr.io/beacon-observability/beacon-nodejs:4.1.3@sha256:404d41752fd889241ef59bbe45c3f7e05ec71d88c833a72c54f6f86b8e30664e /opt/beacon-nodejs /opt/beacon-nodejs
+COPY --from=ghcr.io/beacon-observability/beacon-nodejs:4.1.4@sha256:5eb032340378e1ef6c25c9f1165e4e2d531b1e5d2593c6b30ec33eba3a9d5d4d /opt/beacon-nodejs /opt/beacon-nodejs
 ```
 
 Set `NODE_OPTIONS="--require=/opt/beacon-nodejs/node_modules/@beacon-observability/nodejs/build/src/register.js"` for CommonJS, or `--import=/opt/beacon-nodejs/node_modules/@beacon-observability/nodejs/register.mjs` for ESM and [Security](../security/nodejs.md). The bundle includes native prebuilds, so Alpine/musl, other Node.js major versions, and `noexec` mounts are outside its acceptance scope.
