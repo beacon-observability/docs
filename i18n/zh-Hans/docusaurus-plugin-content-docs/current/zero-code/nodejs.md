@@ -74,7 +74,7 @@ node --require @beacon-observability/nodejs/register app.js
   - 实测验证：`pg`（0.74.0，PostgreSQL 16.15 与 `pg` 8.7.1）、`ioredis`（0.70.0，Redis 6.2.3 与 `ioredis` 5.6.1）和 `mysql2`（0.68.0，MySQL 与 MariaDB 与 `mysql2` 3.22.0）。
   - AWS SDK（仅限 DynamoDB）：`aws-sdk`（0.77.0，AWS SDK v3 客户端 3.995.0 进程内响应测试），要求 `rpc.system=aws-api`、`rpc.service=DynamoDB` 且选中的数据库系统规范化为 `aws.dynamodb`。S3 及其他 AWS 服务均被排除。
   - 仅覆盖 SDK 作用域与预加载测试：`mysql`（0.68.0）、`redis`（0.70.0）、`mongodb`（0.75.0）、`tedious`（0.41.0）、`cassandra-driver`（0.67.0）、`knex`（0.66.0）、`memcached`（0.65.0）、`mongoose`（0.68.0）和 `oracledb`（0.47.0）。
-  - 其他插桩版本、其他作用域（含自定义 Tracer）、非 `CLIENT` Span 以及缺少系统属性的 Span 均被排除。别名处理器不会自动启用插桩、创建 Span，也不会根据端点或驱动名推断别名。上述检查不证明 Collector 接入、后端关联或生产库落库。
+  - 其他插桩版本尚未验证；其他作用域（含自定义 Tracer）、非 `CLIENT` Span 以及缺少系统属性的 Span 均被排除。别名处理器不会自动启用插桩、创建 Span，也不会根据端点或驱动名推断别名。上述检查不证明 Collector 接入、后端关联或生产库落库。
 - **不同 DBM 模式下的 MariaDB。** 别名始终跟随上报的数据库系统。配置 `mysql=orders-mysql,mariadb=orders-mariadb` 时，在 DBM 未设置或关闭（默认）模式下，`mysql2` 即使连接 MariaDB 也会上报 `mysql` 并匹配为 `orders-mysql`；启用 DBM 后，已验证的 Beacon 查询 Span 会通过握手识别 MariaDB 为 `mariadb`，并在 Span 和 SQL 注释中同时应用 `orders-mariadb`，而 MySQL 继续应用 `orders-mysql`。
 - **停用与回滚。** 取消设置 `BEACON_SERVICE_MAPPING` 并重启即可停止应用别名（同时移除 SQL 注释中的映射）。如需恢复此前行为，请将三个 `@beacon-observability` 包（`nodejs`、`profiler-nodejs`、`security-nodejs`）同时锁回 `4.1.3`，恢复旧锁文件和配置后重启。
 
