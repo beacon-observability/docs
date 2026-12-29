@@ -20,7 +20,7 @@ Python versions; it does not imply equivalent analysis in PHP or .NET. See
 | Node.js | [1.3.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v1.3.0) | [2.0.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v2.0.0) | [4.1.3](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.3) |
 | Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.3) |
 
-[PHP 1.3.4](php.md#migration) sends findings and runtime SBOM over HTTP/protobuf. The PHP LogRecord instructions apply to 1.3.2.
+[PHP 1.3.5](php.md#migration) sends findings and runtime SBOM over HTTP/protobuf. The PHP LogRecord instructions apply to 1.3.2.
 
 [Python 1.5.3](python.md#migration) uses Security Wire v1. Deduplicate occurrences by protobuf `event_id` and group them by `finding_id`. The Python LogRecord instructions below describe historical data.
 

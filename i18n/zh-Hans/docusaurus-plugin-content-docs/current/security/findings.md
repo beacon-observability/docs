@@ -18,7 +18,7 @@ PHP 或 .NET 具有相同的分析能力；.NET 已发布范围见 [.NET Securit
 | Node.js | [1.3.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v1.3.0) | [2.0.0](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v2.0.0) | [4.1.3](https://github.com/beacon-observability/beacon-nodejs/releases/tag/v4.1.3) |
 | Python | [1.2.0](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.0) | [1.2.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.2.3) | [1.5.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.3) |
 
-[PHP 1.3.4](php.md#migration) 通过 HTTP/protobuf 发送安全发现和运行时 SBOM。下文 PHP LogRecord 解码说明适用于 1.3.2。
+[PHP 1.3.5](php.md#migration) 通过 HTTP/protobuf 发送安全发现和运行时 SBOM。下文 PHP LogRecord 解码说明适用于 1.3.2。
 
 [Python 1.5.3](python.md#migration) 使用 Security Wire v1。按 protobuf 中的 `event_id` 去重，按 `finding_id` 聚合。下文 Python LogRecord 解码说明仅适用于历史数据。
 

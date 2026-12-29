@@ -32,6 +32,8 @@ If [Java database aliases](../zero-code/java.md#db-alias) are missing, check sta
 
 If [Python database aliases](../zero-code/python.md#db-alias) are missing, check for the startup warning about malformed or conflicting `BEACON_SERVICE_MAPPING` entries, verify `db.system.name` or `db.system` on `CLIENT` spans, and confirm the instrumentation scope is supported (for PyMySQL on MariaDB use `mysql` when the span reports `mysql`; for DynamoDB use `botocore.dynamodb` with `rpc.service=DynamoDB`).
 
+If [PHP database aliases](../zero-code/php.md#db-alias) are missing, check startup warnings for malformed or conflicting `BEACON_SERVICE_MAPPING` rules, confirm the variable is passed to PHP-FPM workers and workers were restarted, verify the driver/scope is in the standalone or Composer support list (PDO MariaDB DBM comments use `mysql=`, while direct Predis/phpredis and Composer spans ended before bootstrap are excluded), and inspect `db.system.alias` on matching client spans.
+
 ## Missing traceparent in Ruby SQL comments
 
 Check the application lockfile for SQL helper and driver instrumentation paths from the [same Ruby snapshot](../ruby.md#dbm). Set `BEACON_DBM_PROPAGATION_MODE=full`, restart and run a direct `SELECT 1` against an isolated test database. Inspect the SQL received by the server. Prepared statements and queries without a valid database client span carry at most static metadata.
@@ -49,7 +51,7 @@ Check the application lockfile for SQL helper and driver instrumentation paths f
 - For [Ruby Security 0.4.2](../security/ruby.md), check the Security Wire v1 receiver, mode and endpoint. Mode `none` disables remote export. Verify findings and SBOM separately using `security.stats.snapshot` and backend IDs.
 - For [C++](../security/cpp.md), check build flags, the explicit `Report` call and `Inspect()` counters. Remote mode defaults to `none`. C++ writes no diagnostic payload files.
 - For [Node.js 4.1.3](../security/nodejs.md#migration), check the dedicated mode, receiver and headers. An enabled Logs exporter cannot override mode `none`.
-- For [PHP 1.3.4](../security/php.md#migration), verify PHP curl supports asynchronous DNS and the FPM pool receives the Security HTTP base URL and mode `http`. Check that `OTEL_SDK_DISABLED` is unset or false. Logs settings cannot enable delivery.
+- For [PHP 1.3.5](../security/php.md#migration), verify PHP curl supports asynchronous DNS and the FPM pool receives the Security HTTP base URL and mode `http`. Check that `OTEL_SDK_DISABLED` is unset or false. Logs settings cannot enable delivery.
 - For [Python 1.5.3](../security/python.md#migration), check the Wire v1 mode, endpoint and TLS, then restart. Mode `none` disables remote delivery even with Logs enabled. If only SBOM arrives, check application module prefixes in `BEACON_SECURITY_PYTHON_INCLUDE`. Unchanged inventories normally resend after 1,800 seconds.
 - Node.js needs `BEACON_SECURITY_NODE_INCLUDE` with application
   source roots and must use the ESM `--import` preload.
@@ -68,7 +70,7 @@ If the application fails only when the agent is active, disable the agent first 
 - [Python 1.5.3](https://github.com/beacon-observability/beacon-python/blob/v1.5.3/beacon-otel/src/beacon_otel/cli.py)
 - [Node.js 4.1.3](https://github.com/beacon-observability/beacon-nodejs/blob/v4.1.3/packages/nodejs/README.md)
 - [.NET 1.1.6](https://github.com/beacon-observability/beacon-dotnet/blob/v1.1.6/docs/config.md#internal-logs)
-- [PHP 1.3.4](https://github.com/beacon-observability/beacon-php/blob/v1.3.4/docs/standalone.md)
+- [PHP 1.3.5](https://github.com/beacon-observability/beacon-php/blob/v1.3.5/docs/standalone.md)
 
 For Java 1.5.1, Python 1.5.0, Node.js 4.1.1, PHP 1.3.2, Ruby 1.3.1 and .NET 1.1.4 Security, a missing Body `message`, `observed_at` or
 `occurrence_id` is expected: read the native timestamp and LogRecord `event_id`,

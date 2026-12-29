@@ -39,6 +39,12 @@ export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
 
 [.NET 1.1.6](../security/dotnet.md#migration) 需要自动 SDK 初始化和独立的 Security 导出配置。请单独配置认证和 TLS。Security 不继承 OTLP 端点和凭据。
 
+[PHP 1.3.5](../security/php.md#migration) 仅支持通过 HTTP/protobuf 使用 Security Wire v1（要求 PHP `ext-curl` 支持异步 DNS），并忽略 OTLP Logs 配置。
+
+## 数据库组件别名
+
+使用 `BEACON_SERVICE_MAPPING`（逗号分隔的 `key=alias` 规则）为符合条件的数据库客户端 Span 设置 `db.system.alias`，同时保持 `peer.service` 和原始数据库属性不变。支持的驱动、作用域及与 DBM 的交互参见 [Java 数据库别名](../zero-code/java.md#db-alias)与 [PHP 数据库别名](../zero-code/php.md#db-alias)。
+
 ## Security Logs
 
 .NET 1.1.4 通过 OpenTelemetry Logs 管道导出 Security 数据。

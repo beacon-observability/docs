@@ -39,6 +39,12 @@ Do not put credentials directly in process arguments or committed files. Inject 
 
 [.NET 1.1.6](../security/dotnet.md#migration) requires automatic SDK setup and dedicated Security exporter settings. Configure authentication and TLS separately. Security ignores OTLP endpoints and credentials.
 
+[PHP 1.3.5](../security/php.md#migration) uses Security Wire v1 over HTTP/protobuf only (requiring PHP `ext-curl` with asynchronous DNS) and ignores OTLP Logs settings.
+
+## Database component aliases
+
+Use `BEACON_SERVICE_MAPPING` (comma-separated `key=alias` entries) to set `db.system.alias` on eligible database client spans without changing `peer.service` or original database attributes. See [Java database aliases](../zero-code/java.md#db-alias) and [PHP database aliases](../zero-code/php.md#db-alias) for supported drivers, scopes, and DBM interaction.
+
 ## Security Logs
 
 .NET 1.1.4 uses the OpenTelemetry Logs pipeline for Security.
