@@ -7,13 +7,13 @@ description: Enable Beacon Security through the existing beacon command.
 
 # Python Security
 
-Beacon Python 1.5.2 includes Security in the `beacon-otel` wheel. It supports
+Beacon Python 1.5.3 includes Security in the `beacon-otel` wheel. It supports
 standard-GIL CPython 3.11 through 3.14 and uses the existing `beacon` command;
 there is no separate Security distribution.
 
 ## Migrate from Logs {#migration}
 
-Before upgrading to [1.5.2](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.2) from a Logs-based release, prepare a Security Wire v1 protobuf receiver for findings and runtime SBOMs. A Logs-only receiver will stop receiving both. Security defaults to off. Even when enabled, remote export defaults to `none`. Neither `OTEL_LOGS_EXPORTER` nor `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` configures Security.
+Before upgrading to [1.5.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.3) from a Logs-based release, prepare a Security Wire v1 protobuf receiver for findings and runtime SBOMs. A Logs-only receiver will stop receiving both. Security defaults to off. Even when enabled, remote export defaults to `none`. Neither `OTEL_LOGS_EXPORTER` nor `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` configures Security.
 
 Follow the [upgrade steps](../zero-code/python.md) with your existing extras. Choose one transport below and replace the example URL with your receiver.
 
@@ -87,7 +87,7 @@ fixed-destination path/query input are separate observations. Network allowlist
 and filesystem-root policies are not implemented, so related boundary judgments
 remain `unknown`; normalization does not establish safety. Byte strings are not
 analyzed as a known textual dialect. See the
-[version-pinned analysis reference](https://github.com/beacon-observability/beacon-python/blob/v1.5.2/beacon-otel/README.md).
+[version-pinned analysis reference](https://github.com/beacon-observability/beacon-python/blob/v1.5.3/beacon-otel/README.md).
 
 ### Exporting findings without attack evidence
 
@@ -126,8 +126,8 @@ Both `BEACON_SECURITY_FINDINGS_EXPORTER_ENABLED` and `BEACON_SECURITY_SBOM_EXPOR
 
 ## Kubernetes and Gunicorn
 
-Install `beacon-otel==1.5.2` in the application image and follow the
-[version-pinned Deployment example](https://github.com/beacon-observability/beacon-python/blob/v1.5.2/beacon-otel/examples/kubernetes/deployment.yaml).
+Install `beacon-otel==1.5.3` in the application image and follow the
+[version-pinned Deployment example](https://github.com/beacon-observability/beacon-python/blob/v1.5.3/beacon-otel/examples/kubernetes/deployment.yaml).
 No Security sidecar or init container is needed.
 
 Gunicorn must initialize telemetry after each worker fork. Use the release's

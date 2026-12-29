@@ -7,12 +7,12 @@ description: 通过现有 beacon 命令启用 Beacon Security。
 
 # Python Security
 
-Beacon Python 1.5.2 已在 `beacon-otel` wheel 中包含 Security。它支持标准 GIL 的
+Beacon Python 1.5.3 已在 `beacon-otel` wheel 中包含 Security。它支持标准 GIL 的
 CPython 3.11 至 3.14，并继续使用现有 `beacon` 命令，无需独立 Security 发行包。
 
 ## 从 Logs 迁移 {#migration}
 
-从基于 Logs 的版本升级到 [1.5.2](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.2) 前，先准备支持 Security Wire v1 protobuf 的接收端。仅支持 Logs 的接收端将无法收到安全发现和运行时 SBOM。Security 默认关闭，启用后远程导出模式仍默认为 `none`。`OTEL_LOGS_EXPORTER` 和 `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` 均不控制 Security 导出。
+从基于 Logs 的版本升级到 [1.5.3](https://github.com/beacon-observability/beacon-python/releases/tag/v1.5.3) 前，先准备支持 Security Wire v1 protobuf 的接收端。仅支持 Logs 的接收端将无法收到安全发现和运行时 SBOM。Security 默认关闭，启用后远程导出模式仍默认为 `none`。`OTEL_LOGS_EXPORTER` 和 `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` 均不控制 Security 导出。
 
 按[升级步骤](../zero-code/python.md)保留原有 extras。选择以下一种传输方式，将示例地址替换为实际接收端。
 
@@ -79,7 +79,7 @@ Shell 分析支持简单 POSIX `sh`、`bash`、`dash`、`ksh`、`zsh` 命令、�
 分隔符；展开、重定向、复合语法和其他 Shell 保持 `unknown`。普通 argv 与固定目标的
 路径/查询输入是独立的观测。未实现网络允许列表或文件系统根目录策略，相关边界判断
 仍为 `unknown`；规范化不代表安全。字节串不按已知文本方言分析。
-详见[固定版本的分析参考](https://github.com/beacon-observability/beacon-python/blob/v1.5.2/beacon-otel/README.md)。
+详见[固定版本的分析参考](https://github.com/beacon-observability/beacon-python/blob/v1.5.3/beacon-otel/README.md)。
 
 ### 无攻击证据发现的导出
 
@@ -115,8 +115,8 @@ Shell 分析支持简单 POSIX `sh`、`bash`、`dash`、`ksh`、`zsh` 命令、�
 
 ## Kubernetes 与 Gunicorn
 
-在应用镜像中安装 `beacon-otel==1.5.2`，并参考
-[固定版本的 Deployment 示例](https://github.com/beacon-observability/beacon-python/blob/v1.5.2/beacon-otel/examples/kubernetes/deployment.yaml)。
+在应用镜像中安装 `beacon-otel==1.5.3`，并参考
+[固定版本的 Deployment 示例](https://github.com/beacon-observability/beacon-python/blob/v1.5.3/beacon-otel/examples/kubernetes/deployment.yaml)。
 不需要 Security sidecar 或 init container。
 
 Gunicorn 必须在每个 Worker fork 后初始化遥测。请使用该版本提供的
