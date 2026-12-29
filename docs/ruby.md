@@ -6,7 +6,7 @@ description: Install released Ruby instrumentation source and verify Net::HTTP t
 
 # Ruby source integration
 
-Beacon Ruby **[v1.3.3](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.3)** is a source release based on OpenTelemetry Ruby Contrib. Applications integrate the instrumentation gems and initialize the OpenTelemetry SDK explicitly. This release retains upstream instrumentation gem identities and distributes opt-in **beacon-security 0.4.2** and experimental **beacon-profiling 0.1.2** gems as GitHub Release assets. It does not publish to RubyGems or provide an executable agent or zero-code trace launcher.
+Beacon Ruby **[v1.3.4](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.4)** is a source release based on OpenTelemetry Ruby Contrib. Applications integrate the instrumentation gems and initialize the OpenTelemetry SDK explicitly. This release retains upstream instrumentation gem identities and distributes opt-in **beacon-security 0.4.2** and experimental **beacon-profiling 0.1.2** gems (both unchanged in version) as GitHub Release assets. It does not publish to RubyGems or provide an executable agent or zero-code trace launcher.
 
 ## Requirements
 
@@ -16,10 +16,10 @@ Beacon Ruby **[v1.3.3](https://github.com/beacon-observability/beacon-ruby/relea
 
 ## Download and verify
 
-Run these commands in a new directory. They pin v1.3.3 and download its source, Security and profiling gems, provenance and checksums together:
+Run these commands in a new directory. They pin v1.3.4 and download its source, Security and profiling gems, provenance and checksums together:
 
 ```bash
-ruby_release_tag=v1.3.3
+ruby_release_tag=v1.3.4
 ruby_release_version=${ruby_release_tag#v}
 ruby_archive="beacon-ruby-${ruby_release_version}-source.tar.gz"
 ruby_release_url="https://github.com/beacon-observability/beacon-ruby/releases/download/${ruby_release_tag}"
@@ -34,7 +34,7 @@ tar -xzf "${ruby_archive}"
 cd "beacon-ruby-${ruby_release_version}"
 ```
 
-Continue only if checksum verification succeeds. `SOURCE.txt` records the source commit and upstream baseline. The archive includes source and licenses; the two gems are separate assets covered by the checksums. Dependencies are installed separately. The example environment and scope on this page describe v1.3.3; review the selected release's notes for changes.
+Continue only if checksum verification succeeds. `SOURCE.txt` records the source commit and upstream baseline. The archive includes source and licenses; the two gems are separate assets covered by the checksums. Dependencies are installed separately. The example environment and scope on this page describe v1.3.4; review the selected release's notes for changes.
 
 ## Verify Net::HTTP traces
 
@@ -57,18 +57,18 @@ The harness removes its temporary servers, container, and trace output afterward
 
 ## Application integration and scope
 
-Use the release's [Gemfile](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.3/beacon/validation/Gemfile) and [Ruby example](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.3/beacon/validation/http_smoke.rb) as references for the Net::HTTP integration. The Gemfile loads the base and Net::HTTP instrumentation from the released source and pins the Core SDK and OTLP exporter. Load the required libraries before initializing the SDK and enabling `OpenTelemetry::Instrumentation::Net::HTTP`.
+Use the release's [Gemfile](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.4/beacon/validation/Gemfile) and [Ruby example](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.4/beacon/validation/http_smoke.rb) as references for the Net::HTTP integration. The Gemfile loads the base and Net::HTTP instrumentation from the released source and pins the Core SDK and OTLP exporter. Load the required libraries before initializing the SDK and enabling `OpenTelemetry::Instrumentation::Net::HTTP`.
 
-This release provides the shared instrumentation base, Net::HTTP modes, and local Collector trace export. Security exports findings and runtime inventories over Security Wire v1; see [Ruby Security](security/ruby.md). Experimental profiling can upload pprof data to a local HTTP profiling receiver as described below. Rails-specific adapters, other trace integrations, metrics and general application logs are outside the documented support scope. See the [source installation guide](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.3/beacon/INSTALLATION.md) and [release notes](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.3) before adapting the example.
+This release provides the shared instrumentation base, Net::HTTP modes, optional database SQL comments and `db.system.alias` component mapping, and local Collector trace export. Security exports findings and runtime inventories over Security Wire v1; see [Ruby Security](security/ruby.md). Experimental profiling can upload pprof data to a local HTTP profiling receiver as described below. Rails-specific adapters, other trace integrations, metrics and general application logs are outside the documented support scope. See the [source installation guide](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.4/beacon/INSTALLATION.md) and [release notes](https://github.com/beacon-observability/beacon-ruby/releases/tag/v1.3.4) before adapting the example.
 
 ## Correlate database queries with SQL comments {#dbm}
 
-Beacon database monitoring (DBM) context propagation is off by default in v1.3.3. Load the SQL helper and driver instrumentation from **one extracted source directory**. Upstream gems with identical version numbers lack these changes.
+Beacon database monitoring (DBM) context propagation is off by default in v1.3.4. Load the SQL helper and driver instrumentation from **one extracted source directory**. Upstream gems with identical version numbers lack these changes.
 
 For PostgreSQL, adjust the path in your application Gemfile and update any existing entries in place.
 
 ```ruby
-root = '/absolute/path/to/beacon-ruby-1.3.3'
+root = '/absolute/path/to/beacon-ruby-1.3.4'
 gem 'opentelemetry-sdk', '1.13.1'
 gem 'opentelemetry-instrumentation-base', path: "#{root}/instrumentation/base"
 gem 'opentelemetry-helpers-sql-processor', path: "#{root}/helpers/sql-processor"
@@ -106,7 +106,34 @@ Set `BEACON_DBM_PROPAGATION_MODE` before startup. The first SQL instrumentation 
 - `service` sends only static metadata, which cannot identify a single execution.
 - `full` adds the database client span’s W3C `traceparent` to eligible direct queries. Without valid context only static metadata is sent.
 
-`BEACON_DBM_ALWAYS_APPEND_SQL_COMMENT` defaults to `false` and usually prepends comments. Set it to `true` to append before a final semicolon or at the end. Existing boundary markers or unsafe append positions can prevent injection. See the [driver limits and verification steps](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.3/beacon/DBM.md).
+`BEACON_DBM_ALWAYS_APPEND_SQL_COMMENT` defaults to `false` and usually prepends comments. Set it to `true` to append before a final semicolon or at the end. Existing boundary markers or unsafe append positions can prevent injection. See the [driver limits and verification steps](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.4/beacon/DBM.md).
+
+## Map database component aliases {#db-alias}
+
+Set `BEACON_SERVICE_MAPPING` before SDK startup to add `db.system.alias` to matching database `CLIENT` spans without changing the service name, system or endpoint attributes, span name, Resource, or trace context. Mapping defaults to off (unset or ASCII-blank installs no processor) and works even when `BEACON_DBM_PROPAGATION_MODE` is unset or `disabled`; mapping alone does not enable SQL comments. When DBM is enabled, SQL comments carry the same alias, so use non-sensitive aliases.
+
+```bash
+export BEACON_SERVICE_MAPPING='postgres=orders-db,mysql=orders-sql,redis=orders-cache'
+```
+
+- **Auto-install vs. explicit install:** `PG`, `Mysql2`, and `Trilogy` automatically install the mapping processor when the SDK installs the first driver. For Redis, Mongo, Dalli, LMDB, and DynamoDB, include `opentelemetry-helpers-sql-processor` (`0.5.1`) from the same source snapshot and call `OpenTelemetry::Helpers::SqlProcessor::ServiceMapping.install` once after `OpenTelemetry::SDK.configure`, before handling requests:
+
+```ruby
+require 'redis'
+require 'opentelemetry/sdk'
+require 'opentelemetry-helpers-sql-processor'
+require 'opentelemetry-instrumentation-redis'
+
+OpenTelemetry::SDK.configure do |config|
+  config.use('OpenTelemetry::Instrumentation::Redis')
+end
+OpenTelemetry::Helpers::SqlProcessor::ServiceMapping.install
+```
+
+- **Matching and precedence:** The processor reads `db.system.name` first, then `db.system`. A match sets `db.system.alias` even over a manual alias; a miss leaves all attributes (including any manual alias) unchanged. Startup parsing warns once on invalid or conflicting entries without logging configuration values; conflicting aliases disable that key while other valid rules remain active.
+- **MariaDB:** `mysql2` and `trilogy` report `mysql` for `db.system` / `db.system.name` against MariaDB, so configure `mysql=...` in `BEACON_SERVICE_MAPPING` even though DBM SQL comments identify `mariadb`.
+- **Supported scopes and verification boundaries:** Only `CLIENT` spans in the seven `OpenTelemetry::Instrumentation::` scopes (`PG` 0.37.1, `Mysql2` 0.34.1, `Trilogy` 0.69.1, `Redis` 0.29.0, `Mongo` 0.26.0, `Dalli` 0.30.0, `LMDB` 0.28.0) and DynamoDB qualify. Mongo, Dalli, and LMDB have SDK scope tests only. Active Record internal spans, SQLite, unlisted native driver scopes, and arbitrary application tracers are outside this scope (Active Record calls can qualify via a supported underlying driver).
+- **DynamoDB (offline SDK stubs):** Configure `dynamodb=...` or `aws.dynamodb=...` with `opentelemetry-instrumentation-aws_sdk` (`0.13.0`) and call `ServiceMapping.install` after SDK configuration; for AWS SDK V3 telemetry, pass `telemetry_provider: Aws::Telemetry::OTelProvider.new` to the DynamoDB client. Only `CLIENT` spans with `rpc.system=aws-api` and `rpc.service=DynamoDB` in `OpenTelemetry::Instrumentation::AwsSdk` (`Aws::Plugins::AwsSdk`) or `aws.dynamodb.client` (`Aws::Plugins::Telemetry`) qualify; S3 and other AWS services are excluded. DynamoDB checks cover local offline SDK stubs only (`aws-sdk` 2.11.632, Core 3.202.0 / DynamoDB 1.118.0, Core 3.257.0 / DynamoDB 1.175.0), not live AWS or production backend ingestion. See [database component aliases](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.4/beacon/DBM.md#database-component-aliases).
 
 ## Enable Security
 
@@ -162,7 +189,7 @@ CRuby 3.3/3.4/4.0 compile/test/build CI passes; local receiver acceptance uses 3
 This preload enables profiling only and does not initialize trace SDKs.
 
 Puma and Unicorn require explicit post-fork startup and shutdown hooks. See the
-[released profiling guide](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.3/profiling/README.md)
+[released profiling guide](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.4/profiling/README.md)
 for lifecycle hooks, configuration, counters and limits. Set
 `OTEL_PROFILING_ENABLED=false` and restart to disable profiling. If no data arrives,
 check the HTTP profiling receiver, upload endpoint and `Beacon::Profiling.stats`
@@ -170,14 +197,14 @@ check the HTTP profiling receiver, upload endpoint and `Beacon::Profiling.stats`
 
 ## Upgrade and rollback
 
-From v1.3.2, switch the source paths together to v1.3.3, run `bundle install` and restart. Security 0.4.2 and profiling 0.1.2 reuse the same gem files and need no reinstall. To disable SQL propagation alone, set `BEACON_DBM_PROPAGATION_MODE=disabled` explicitly and restart.
+From v1.3.3, switch the source paths together to v1.3.4, run `bundle install` and restart. Security 0.4.2 and profiling 0.1.2 reuse the same gem files and need no reinstall. To disable configured aliases, unset `BEACON_SERVICE_MAPPING` and restart (manual aliases can still apply). To disable SQL propagation alone, set `BEACON_DBM_PROPAGATION_MODE=disabled` explicitly and restart.
 
 Profiling HTTP uploads use `service.name`, `service.version`, and `deployment.environment.name` tags. Update queries and receivers that used `service`, `version`, or `env`. `OTEL_SERVICE_NAME` takes precedence for the service name. Set the other values with `OTEL_RESOURCE_ATTRIBUTES`.
 
 When migrating from Security Logs, upgrade the receiver before installing Security 0.4.2. Follow the [migration from Logs](security/ruby.md#migration) to switch protocols or roll back. Profiling stays at 0.1.2.
 
-Keep each source release in a separate directory. Retain the verified archive, checksums, `SOURCE.txt`, application Gemfile and lockfile, and SDK initialization. To roll back, restore the previous source paths, Gemfile, lockfile, dependencies, and initialization, restart the application, and verify telemetry again.
+Keep each source release in a separate directory. Retain the verified archive, checksums, `SOURCE.txt`, application Gemfile and lockfile, and SDK initialization. To roll back to v1.3.3, remove any explicit `OpenTelemetry::Helpers::SqlProcessor::ServiceMapping.install` call, restore the previous source paths, Gemfile, lockfile, dependencies, and initialization, restart the application, and verify telemetry again.
 
 - [Source repository](https://github.com/beacon-observability/beacon-ruby)
 - [Releases and downloads](https://github.com/beacon-observability/beacon-ruby/releases)
-- [Versioned technical reference](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.3/beacon/validation/README.md)
+- [Versioned technical reference](https://github.com/beacon-observability/beacon-ruby/blob/v1.3.4/beacon/validation/README.md)

@@ -36,6 +36,8 @@ If [Node.js database aliases](../zero-code/nodejs.md#db-alias) are missing, chec
 
 If [PHP database aliases](../zero-code/php.md#db-alias) are missing, check startup warnings for malformed or conflicting `BEACON_SERVICE_MAPPING` rules, confirm the variable is passed to PHP-FPM workers and workers were restarted, verify the driver/scope is in the standalone or Composer support list (PDO MariaDB DBM comments use `mysql=`, while direct Predis/phpredis and Composer spans ended before bootstrap are excluded), and inspect `db.system.alias` on matching client spans.
 
+If [Ruby database aliases](../ruby.md#db-alias) are missing, check for the startup warning about invalid or conflicting `BEACON_SERVICE_MAPPING` rules, inspect `db.system.name` or `db.system` on `CLIENT` spans (use `mysql` for `mysql2` and `trilogy` against MariaDB), and confirm the instrumentation scope is supported; for Redis, Mongo, Dalli, LMDB, and DynamoDB, verify `OpenTelemetry::Helpers::SqlProcessor::ServiceMapping.install` runs once after `OpenTelemetry::SDK.configure` (and pass `telemetry_provider: Aws::Telemetry::OTelProvider.new` for AWS SDK V3 DynamoDB telemetry).
+
 If [.NET database aliases](../zero-code/dotnet.md#db-alias) are missing, check the startup warning for invalid or conflicting `BEACON_SERVICE_MAPPING` entries, inspect `db.system.name` or `db.system` on `CLIENT` activities, confirm the `ActivitySource` is in the supported driver/instrumentation list, and verify the application uses the automatic tracer provider rather than an independently built SDK provider.
 
 ## Missing traceparent in Ruby SQL comments
